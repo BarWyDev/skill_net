@@ -11,6 +11,7 @@ import type { CourseAreaDTO, MyCourseDTO, MyCourseSignupDTO, NearbyCourseDTO } f
 import { takeFlashError } from "@/lib/flash";
 import { auth } from "@/lib/i18n/messages/auth";
 import { courses as courseMessages } from "@/lib/i18n/messages/courses";
+import { reports } from "@/lib/i18n/messages/reports";
 import { categoryName, skillName } from "@/lib/i18n/messages/taxonomy";
 
 // Per resident and behind the auth middleware: never cached by a shared proxy (lessons.md).
@@ -28,6 +29,7 @@ const SUCCESS_MESSAGES: [param: string, message: string][] = [
   ["usunieto", t.notices.deleted],
   ["zapisano-na-kurs", t.notices.signedUp],
   ["wypisano", t.notices.withdrawn],
+  ["zgloszono", reports[locale].notices.sent],
 ];
 const success = SUCCESS_MESSAGES.find(([param]) => Astro.url.searchParams.has(param))?.[1] ?? null;
 // Left by the endpoint that redirected here; never read from the URL (security audit F-06).

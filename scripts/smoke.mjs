@@ -197,6 +197,15 @@ const readonlySteps = [
     () => request("/api/kursy/zapisz", { method: "POST", form: { id: "00000000-0000-0000-0000-000000000000" } }),
     { status: 302, location: "/auth/signin" },
   ],
+  [
+    "course report redirects anonymous user",
+    () =>
+      request("/api/kursy/zglos", {
+        method: "POST",
+        form: { id: "00000000-0000-0000-0000-000000000000", reason: "offensive", note: "" },
+      }),
+    { status: 302, location: "/auth/signin" },
+  ],
   // The lookup takes the postcode in a POST body, so it never appears in a request URL.
   [
     "postcode lookup finds known code",

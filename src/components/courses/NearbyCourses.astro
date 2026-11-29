@@ -3,8 +3,10 @@
 // shows the organiser, the skill level or the creation date. Plain form POSTs to /api/kursy/*.
 import StatusLine from "@/components/StatusLine.astro";
 import { CoursesMap } from "@/components/courses/CoursesMap";
+import ReportForm from "@/components/courses/ReportForm.astro";
 import { format, formatDate } from "@/lib/i18n/format";
 import { courses as courseMessages } from "@/lib/i18n/messages/courses";
+import { reports } from "@/lib/i18n/messages/reports";
 import { INLINE_LINK, SECTION_TITLE } from "@/lib/site-styles";
 import { cn } from "@/lib/utils";
 import { formatCourseDuration } from "@/lib/validation/courses";
@@ -19,6 +21,7 @@ interface Props {
 const { courses, area } = Astro.props;
 const { locale } = Astro.locals;
 const t = courseMessages[locale].nearby;
+const reportT = reports[locale].form;
 
 // One letter per square, in the RPC order (square, then title, then id), so the rows of one square
 // sit together and share its letter.
@@ -116,6 +119,16 @@ const SMALL_BUTTON = "inline-flex min-h-11 items-center justify-center px-4 font
                     </form>
                   )
                 )}
+
+                <div class="mt-4">
+                  {course.reported ? (
+                    <StatusLine tone="neutral">
+                      <p>{reportT.reported}</p>
+                    </StatusLine>
+                  ) : (
+                    <ReportForm courseId={course.id} courseTitle={course.title} scope="nearby" />
+                  )}
+                </div>
               </article>
             </li>
           ))}

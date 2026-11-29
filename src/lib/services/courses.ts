@@ -3,6 +3,7 @@ import type { Database } from "@/db/database.types";
 import { format, formatDate } from "@/lib/i18n/format";
 import type { Locale } from "@/lib/i18n/locale";
 import { courses } from "@/lib/i18n/messages/courses";
+import { REPORT_REASONS } from "@/lib/report-reasons";
 import { courseMessage } from "@/lib/validation/courses";
 import type { SupabaseClient } from "@/lib/supabase";
 import type {
@@ -20,7 +21,7 @@ import type {
 type CreateCourseArgs = Database["public"]["Functions"]["create_course"]["Args"];
 type UpdateCourseArgs = Database["public"]["Functions"]["update_course"]["Args"];
 
-type Result<T = object> = ({ ok: true } & T) | { ok: false; message: string };
+export type Result<T = object> = ({ ok: true } & T) | { ok: false; message: string };
 
 /** The message in `locale` for a code raised by the RPCs in the neighbour courses migration. */
 export function courseErrorMessage(error: { message?: string }, locale: Locale): string {
@@ -40,7 +41,9 @@ export function hiddenReasonLabel(reason: CourseHiddenReason, eligibleOn: string
 }
 
 const eligibilitySchema = z.enum(["ok", "no_location", "recent_move", "too_new", "unconfirmed", "no_consent"]);
+const moderationSchema = z.enum(["operator_hidden", "reports_pending"]);
 const hiddenReasonSchema = z.enum([
+  ...moderationSchema.options,
   "closed",
   "expired",
   "paused",
@@ -83,6 +86,9 @@ const myCourseSchema = z.object({
   expires_on: z.string(),
   signup_count: z.number().int(),
   hidden_reason: hiddenReasonSchema.nullable(),
+  is_expired: z.boolean(),
+  moderation_reasons: z.array(z.enum(REPORT_REASONS)).nullable(),
+  awaiting_review: z.boolean(),
 });
 
 /** The caller's courses, newest first. */
@@ -104,6 +110,9 @@ export async function getMyCourses(supabase: SupabaseClient): Promise<MyCourseDT
       expiresOn: c.expires_on,
       signupCount: c.signup_count,
       hiddenReason: c.hidden_reason,
+      isExpired: c.is_expired,
+      moderationReasons: c.moderation_reasons,
+      awaitingReview: c.awaiting_review,
     }));
 }
 
@@ -169,6 +178,7 @@ const nearbyCourseSchema = z.object({
   places_left: z.number().int().nullable(),
   is_full: z.boolean(),
   signed_up: z.boolean(),
+  reported: z.boolean(),
   cell: polygonSchema,
 });
 
@@ -189,6 +199,7 @@ export async function getNearbyCourses(supabase: SupabaseClient): Promise<Nearby
       placesLeft: c.places_left,
       isFull: c.is_full,
       signedUp: c.signed_up,
+      reported: c.reported,
       cell: c.cell,
     }));
 }
@@ -202,6 +213,8 @@ const myCourseSignupSchema = z.object({
   duration_minutes: z.number().int(),
   meeting_details: z.string().nullable(),
   available: z.boolean(),
+  reported: z.boolean(),
+  moderation: moderationSchema.nullable(),
 });
 
 /** The caller's active sign-ups, newest first, with the meeting details. */
@@ -220,6 +233,8 @@ export async function getMyCourseSignups(supabase: SupabaseClient): Promise<MyCo
       durationMinutes: c.duration_minutes,
       meetingDetails: c.meeting_details,
       available: c.available,
+      reported: c.reported,
+      moderation: c.moderation,
     }));
 }
 

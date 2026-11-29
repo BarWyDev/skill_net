@@ -76,3 +76,20 @@ test("empty meeting details are null, an empty title is refused", () => {
   assert.deepEqual(checkCourseText(`  ${ZWSP} `, "meeting"), { ok: true, text: null });
   assert.deepEqual(checkCourseText("", "title"), { ok: false, code: "title_invalid" });
 });
+
+test("the report note: optional, at most 300 characters, no contact details", () => {
+  assert.deepEqual(checkCourseText("", "report_note"), { ok: true, text: null });
+  assert.deepEqual(checkCourseText(null, "report_note"), { ok: true, text: null });
+  assert.equal(checkCourseText("a".repeat(300), "report_note").ok, true);
+  assert.deepEqual(checkCourseText("a".repeat(301), "report_note"), { ok: false, code: "report_note_invalid" });
+  assert.deepEqual(checkCourseText("Organizator podaje numer 600 100 200", "report_note"), {
+    ok: false,
+    code: "report_note_contact",
+  });
+  assert.deepEqual(checkCourseText("Każe pisać na jan@example.pl", "report_note"), {
+    ok: false,
+    code: "report_note_contact",
+  });
+  const dated = "W opisie od 21.10.2026 jest cennik";
+  assert.deepEqual(checkCourseText(dated, "report_note"), { ok: true, text: dated });
+});

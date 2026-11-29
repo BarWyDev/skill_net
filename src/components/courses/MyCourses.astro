@@ -1,10 +1,12 @@
 ---
 // "Moje kursy": the organiser's courses with their status, and the new course form. Plain form
-// POSTs to /api/kursy/*, so everything works without JS. Sign-ups are a count, never who.
+// POSTs to /api/kursy/*, so everything works without JS. Sign-ups are a count, never who. A course
+// under moderation shows the reasons from the list, never a note, a reporter or a count of reports.
 import StatusLine from "@/components/StatusLine.astro";
 import CourseForm from "@/components/courses/CourseForm.astro";
 import { format, formatDate } from "@/lib/i18n/format";
 import { courses as courseMessages } from "@/lib/i18n/messages/courses";
+import { reports } from "@/lib/i18n/messages/reports";
 import { hiddenReasonLabel } from "@/lib/services/courses";
 import { INLINE_LINK, NAV_LINK, SECTION_TITLE, type StatusTone } from "@/lib/site-styles";
 import { cn } from "@/lib/utils";
@@ -23,14 +25,18 @@ interface Props {
 const { courses, area, skills, skillNames } = Astro.props;
 const { locale } = Astro.locals;
 const t = courseMessages[locale].mine;
+const reasonLabels = reports[locale].reasons;
 
-// The same limit as create_course: open courses that have not expired.
+// The same limit as create_course: open courses that have not expired. A course under moderation
+// still counts, so the count reads `isExpired`, not the first hidden reason.
 const OPEN_LIMIT = 3;
 // create_course also caps all courses, closed and expired included.
 const TOTAL_LIMIT = 20;
-const openCount = courses.filter((c) => c.isOpen && c.hiddenReason !== "expired").length;
+const openCount = courses.filter((c) => c.isOpen && !c.isExpired).length;
 
 const TONES: Record<CourseHiddenReason, StatusTone> = {
+  operator_hidden: "attention",
+  reports_pending: "attention",
   closed: "neutral",
   expired: "neutral",
   paused: "attention",
@@ -39,6 +45,9 @@ const TONES: Record<CourseHiddenReason, StatusTone> = {
   recent_move: "attention",
   square_hidden: "attention",
 };
+
+const underModeration = (course: MyCourseDTO) =>
+  course.hiddenReason === "operator_hidden" || course.hiddenReason === "reports_pending";
 
 const signups = (course: MyCourseDTO) =>
   course.capacity === null
@@ -76,8 +85,36 @@ const SUMMARY = cn(NAV_LINK, "text-chalk cursor-pointer font-bold underline");
                 </StatusLine>
               ) : (
                 <StatusLine tone={TONES[course.hiddenReason]}>
-                  <p>{hiddenReasonLabel(course.hiddenReason, area.eligibleOn, locale)}</p>
-                  {course.hiddenReason !== "expired" && (
+                  <p>
+                    {course.awaitingReview
+                      ? t.awaitingReview
+                      : hiddenReasonLabel(course.hiddenReason, area.eligibleOn, locale)}
+                  </p>
+                  {underModeration(course) && (
+                    <div class="text-chalk mt-2 space-y-2">
+                      {course.moderationReasons && course.moderationReasons.length > 0 && (
+                        <div>
+                          <p>{course.hiddenReason === "operator_hidden" ? t.operatorReason : t.reportReasons}</p>
+                          <ul class="list-disc pl-5">
+                            {course.moderationReasons.map((reason) => (
+                              <li>{reasonLabels[reason]}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      <p>
+                        {course.awaitingReview
+                          ? t.awaitingAdvice
+                          : course.hiddenReason === "operator_hidden"
+                            ? t.operatorAdvice
+                            : t.pendingAdvice}{" "}
+                        <a href="/zasady" class:list={INLINE_LINK}>
+                          {t.rulesLink}
+                        </a>
+                      </p>
+                    </div>
+                  )}
+                  {!course.isExpired && (
                     <p class="text-ash text-[0.9375rem]">
                       {format(t.expiresOn, { date: formatDate(locale, course.expiresOn) })}
                     </p>

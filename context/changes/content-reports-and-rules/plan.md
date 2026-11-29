@@ -521,22 +521,22 @@ The notice describes reports, the app starts sending the consent version publish
 
 #### Automated
 
-- [ ] 3.1 Unit tests pass, including the reason list against the migration and the note rule: `npm run test:unit`
-- [ ] 3.2 Type checking passes: `npx astro check`
-- [ ] 3.3 Linting passes: `npm run lint`
-- [ ] 3.4 The build passes: `npm run build`
-- [ ] 3.5 Database suites still pass: `npm run test:db`
-- [ ] 3.6 Smoke passes against the preview: `npm run smoke`
+- [x] 3.1 Unit tests pass, including the reason list against the migration and the note rule: `npm run test:unit`
+- [x] 3.2 Type checking passes: `npx astro check`
+- [x] 3.3 Linting passes: `npm run lint`
+- [x] 3.4 The build passes: `npm run build`
+- [x] 3.5 Database suites still pass: `npm run test:db`
+- [x] 3.6 Smoke passes against the preview: `npm run smoke`
 
 #### Manual
 
-- [ ] 3.7 Locally, a neighbour reports a course and the row reads "Zgłoszone"
-- [ ] 3.8 The third report removes the course from the fourth neighbour's list, and the organiser sees the pending state with the reasons and no note
-- [ ] 3.9 A resident signed up reports from "Moje zapisy", and keeps the meeting details while the course is pending
-- [ ] 3.10 After `operator_hide_content` the organiser sees the reason and the link to the rules, the sign-up loses the meeting details, and an edit shows "corrected, waiting"
-- [ ] 3.11 After `operator_restore_content` the course is back, and three further reports do not hide it
-- [ ] 3.12 "Inny powód" with an empty note, a note with a phone number, and a sixth report in a day each show their own message
-- [ ] 3.13 The form and every state read correctly in English and Ukrainian, at phone width
+- [x] 3.7 Locally, a neighbour reports a course and the row reads "Zgłoszone"
+- [x] 3.8 The third report removes the course from the fourth neighbour's list, and the organiser sees the pending state with the reasons and no note
+- [x] 3.9 A resident signed up reports from "Moje zapisy", and keeps the meeting details while the course is pending
+- [x] 3.10 After `operator_hide_content` the organiser sees the reason and the link to the rules, the sign-up loses the meeting details, and an edit shows "corrected, waiting"
+- [x] 3.11 After `operator_restore_content` the course is back, and three further reports do not hide it
+- [x] 3.12 "Inny powód" with an empty note, a note with a phone number, and a sixth report in a day each show their own message
+- [x] 3.13 The form and every state read correctly in English and Ukrainian, at phone width
 
 ### Phase 4: Privacy notice, consent version and operator instructions
 
