@@ -62,7 +62,7 @@ In a crisis, the most valuable local resource is people nearby with specific ski
 | S-19 | resident-area-translations      | resident can use their profile, courses, consent and privacy pages in English or Ukrainian | S-18                          | FR-021                | done     |
 | S-20 | coordinator-area-translations   | coordinator can run the coordinator area and crisis mode in English or Ukrainian           | S-18, S-19                    | FR-021                | done     |
 | S-21 | emails-in-chosen-language       | resident can receive SkillNet's emails in the language they chose                          | S-18                          | FR-021                | proposed |
-| S-22 | everyday-help-skills            | resident can add everyday-help skills to their profile, and they count on the map          | S-01, S-11                    | FR-022                | planning |
+| S-22 | everyday-help-skills            | resident can add everyday-help skills to their profile, and they count on the map          | S-01, S-11                    | FR-022                | in-progress |
 | S-23 | content-reports-and-rules       | resident can report a course that breaks the community rules; the operator can hide it     | S-17                          | FR-023                | planning |
 | S-24 | neighbour-help-requests         | resident can ask for help tied to a skill, and matching neighbours can offer it            | S-17, S-22, S-23              | FR-024                | proposed |
 | S-25 | help-request-notifications      | resident can get an email about a matching help request or a new offer of help             | S-21, S-24, Workers Paid plan | FR-025                | proposed |
@@ -412,7 +412,7 @@ Each of these can be planned inside its consuming slice, so none of them needed 
   - Which skills make the final list? — Owner: user. Block: no; the default list is in `context/foundation/neighbour-help-plan.md`.
   - Should any everyday skill count in a crisis type (for example shopping during a heat wave)? — Owner: user. Block: no; the default is no weight, so the crisis ranking does not change.
 - **Risk:** Sequenced first because it is the smallest slice and the later ones need it: without everyday skills a help request can name only crisis skills, and a resident without a specialist skill has nothing to put in the profile. The category shows up in every place that lists categories (profile, map filter, courses), so a missing translation would be visible at once; the Ukrainian names wait for a native reader (Open Roadmap Question 13).
-- **Status:** planning
+- **Status:** in-progress
 
 ### S-23: Resident reports content that breaks the rules
 

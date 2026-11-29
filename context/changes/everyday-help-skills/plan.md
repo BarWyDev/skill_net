@@ -310,10 +310,10 @@ Expand only: one new column with a default, new rows, one replaced function with
 
 #### Automated
 
-- [ ] 1.1 Migration and seed apply on a clean database
-- [ ] 1.2 Database tests pass
-- [ ] 1.3 Type check passes
-- [ ] 1.4 Linting passes
+- [x] 1.1 Migration and seed apply on a clean database
+- [x] 1.2 Database tests pass
+- [x] 1.3 Type check passes
+- [x] 1.4 Linting passes
 
 #### Manual
 
