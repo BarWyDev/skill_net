@@ -1,0 +1,123 @@
+---
+// The offers on one of the person's requests: the level when the skill has one, the account age as
+// a band, the note, and the state. Never a name, a square or a date of the helper. Accept hands the
+// details to that one person; "Nie, dziękuję" and taking an acceptance back both post to
+// /api/pomoc/odrzuc. Plain form POSTs, so everything works without JS.
+import StatusLine from "@/components/StatusLine.astro";
+import { format } from "@/lib/i18n/format";
+import { help } from "@/lib/i18n/messages/help";
+import { INLINE_LINK, type StatusTone } from "@/lib/site-styles";
+import { cn } from "@/lib/utils";
+import type { HelpOfferForRequesterDTO, MyHelpRequestDTO } from "@/types";
+
+interface Props {
+  request: MyHelpRequestDTO;
+  offers: HelpOfferForRequesterDTO[];
+}
+
+const { request, offers } = Astro.props;
+const { locale } = Astro.locals;
+const t = help[locale].offers;
+
+// accept_help_offer refuses an ended request and one the operator hid; reports pending do not stop it.
+const canAccept = !request.isClosed && !request.isExpired && request.hiddenReason !== "operator_hidden";
+const hasDetails = request.details !== null;
+
+const LEVELS = { 1: t.level1, 2: t.level2, 3: t.level3 } as const;
+const STATES: Record<HelpOfferForRequesterDTO["state"], { text: string; tone: StatusTone }> = {
+  waiting: { text: t.waitingState, tone: "attention" },
+  accepted: { text: t.acceptedState, tone: "done" },
+  resigned: { text: t.resignedState, tone: "neutral" },
+};
+
+const SMALL_BUTTON = "inline-flex min-h-11 items-center justify-center px-4 font-bold";
+const HINT = "text-ash mt-2 text-[0.9375rem] leading-relaxed";
+---
+
+<section aria-labelledby={`help-${request.id}-offers`} class="mt-6">
+  <h4 id={`help-${request.id}-offers`} class="font-bold">
+    {t.title}
+  </h4>
+
+  {offers.length === 0 ? (
+    <p class="text-ash mt-2 leading-relaxed">{t.none}</p>
+  ) : (
+    <ol class="mt-4 space-y-6">
+      {offers.map((offer, index) => (
+        <li class="border-seam border-l-2 pl-4">
+          <article aria-label={format(t.offer, { number: index + 1 })}>
+            <p class="font-bold">{format(t.offer, { number: index + 1 })}</p>
+            <ul class="text-ash mt-1 space-y-1">
+              {offer.skillLevel !== null && <li>{format(t.level, { level: LEVELS[offer.skillLevel] })}</li>}
+              <li>{t[offer.accountAge]}</li>
+            </ul>
+            {offer.note && (
+              <div class="mt-3">
+                <p class="text-ash">{t.note}</p>
+                <p class="mt-1 leading-relaxed break-words">{offer.note}</p>
+              </div>
+            )}
+
+            <StatusLine tone={STATES[offer.state].tone} class="mt-3">
+              <p>{STATES[offer.state].text}</p>
+            </StatusLine>
+
+            {offer.state === "waiting" && canAccept && (
+              <div class="mt-4">
+                <p class="leading-relaxed">
+                  {t.safety}{" "}
+                  <a href="/zasady#bezpieczne-spotkanie" class:list={INLINE_LINK}>
+                    {t.safetyLink}
+                  </a>
+                </p>
+                {hasDetails && (
+                  <div class="mt-3">
+                    <p class="text-ash">{t.detailsPreview}</p>
+                    <p class="mt-1 leading-relaxed break-words">{request.details}</p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div class="mt-4 flex flex-wrap gap-3">
+              {offer.state === "waiting" && canAccept && (
+                <form method="post" action="/api/pomoc/przyjmij">
+                  <input type="hidden" name="offer_id" value={offer.id} />
+                  <button
+                    type="submit"
+                    disabled={!hasDetails}
+                    aria-describedby={hasDetails ? undefined : `offer-${offer.id}-accept-hint`}
+                    class:list={cn(
+                      SMALL_BUTTON,
+                      "btn-primary cursor-pointer disabled:cursor-not-allowed disabled:opacity-50",
+                    )}
+                  >
+                    {t.accept}
+                  </button>
+                </form>
+              )}
+              <form method="post" action="/api/pomoc/odrzuc">
+                <input type="hidden" name="offer_id" value={offer.id} />
+                <button
+                  type="submit"
+                  aria-describedby={`offer-${offer.id}-dismiss-hint`}
+                  class:list={cn(SMALL_BUTTON, "btn-secondary cursor-pointer")}
+                >
+                  {offer.state === "accepted" ? t.takeBack : offer.state === "resigned" ? t.dismissResigned : t.decline}
+                </button>
+              </form>
+            </div>
+            {offer.state === "waiting" && canAccept && !hasDetails && (
+              <p id={`offer-${offer.id}-accept-hint`} class:list={HINT}>
+                {t.acceptDisabled}
+              </p>
+            )}
+            <p id={`offer-${offer.id}-dismiss-hint`} class:list={HINT}>
+              {offer.state === "accepted" ? t.takeBackHint : t.declineHint}
+            </p>
+          </article>
+        </li>
+      ))}
+    </ol>
+  )}
+</section>

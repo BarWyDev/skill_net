@@ -1,0 +1,112 @@
+---
+import PageShell from "@/components/PageShell.astro";
+import StatusLine from "@/components/StatusLine.astro";
+import type { SkillGroup } from "@/components/help/HelpRequestForm.astro";
+import MyHelpRequests from "@/components/help/MyHelpRequests.astro";
+import { createClient } from "@/lib/supabase";
+import { getCourseArea } from "@/lib/services/courses";
+import { getMyHelpRequestOffers, getMyHelpRequests } from "@/lib/services/help";
+import { getMyProfile, getTaxonomy } from "@/lib/services/profile";
+import type { CourseAreaDTO, HelpOfferForRequesterDTO, MyHelpRequestDTO } from "@/types";
+import { takeFlashError } from "@/lib/flash";
+import { auth } from "@/lib/i18n/messages/auth";
+import { help } from "@/lib/i18n/messages/help";
+import { categoryName, skillName } from "@/lib/i18n/messages/taxonomy";
+
+// Per resident and behind the auth middleware: never cached by a shared proxy (lessons.md).
+Astro.response.headers.set("Cache-Control", "private, no-store");
+
+const { locale } = Astro.locals;
+const t = help[locale];
+
+const SUCCESS_MESSAGES: [param: string, message: string][] = [
+  ["dodano", t.notices.created],
+  ["zapisano", t.notices.saved],
+  ["odnowiono", t.notices.renewed],
+  ["zamknieto", t.notices.closed],
+  ["usunieto", t.notices.deleted],
+  ["przyjeto", t.notices.accepted],
+  ["odrzucono", t.notices.dismissed],
+];
+const success = SUCCESS_MESSAGES.find(([param]) => Astro.url.searchParams.has(param))?.[1] ?? null;
+// Left by the endpoint that redirected here; never read from the URL (security audit F-06).
+const error = takeFlashError(Astro);
+
+let requests: MyHelpRequestDTO[] | null = null;
+let offers: HelpOfferForRequesterDTO[] | null = null;
+let area: CourseAreaDTO | null = null;
+let paused = false;
+let groups: SkillGroup[] = [];
+let skillNames = new Map<string, string>();
+let loadError: string | null = null;
+
+const supabase = createClient(Astro.request.headers, Astro.cookies);
+if (!supabase) {
+  loadError = auth[locale].notConfigured;
+} else {
+  try {
+    let taxonomy, profile;
+    [taxonomy, profile, requests, offers, area] = await Promise.all([
+      getTaxonomy(supabase),
+      getMyProfile(supabase),
+      getMyHelpRequests(supabase),
+      getMyHelpRequestOffers(supabase),
+      getCourseArea(supabase),
+    ]);
+    paused = profile.paused;
+    // The database holds Polish names; the page shows them in the request's language. The request
+    // functions return slugs, so nothing is matched by name.
+    skillNames = new Map(taxonomy.skills.map((s) => [s.slug, skillName(locale, s.slug, s.name)]));
+    // Any skill can be asked for, also one the resident does not hold.
+    groups = taxonomy.categories
+      .map((c) => ({
+        name: categoryName(locale, c.slug, c.name),
+        skills: taxonomy.skills
+          .filter((s) => s.categorySlug === c.slug)
+          .map((s) => ({ slug: s.slug, name: skillNames.get(s.slug) ?? s.name })),
+      }))
+      .filter((group) => group.skills.length > 0);
+  } catch {
+    loadError = t.page.loadFailed;
+  }
+}
+---
+
+<!-- PageShell's 42rem column keeps every line under 80 characters. -->
+<PageShell title={t.page.title} heading={t.page.heading}>
+  {success && !error && (
+    <StatusLine tone="done" data-page-notice role="status" class="mb-10 font-bold">
+      {success}
+    </StatusLine>
+  )}
+  {error && (
+    <StatusLine tone="error" data-page-notice role="alert" class="mb-10 font-bold">
+      {error}
+    </StatusLine>
+  )}
+  {(success !== null || error !== null) && <script is:inline>
+    // The notice is for this page load only: a refresh must not show it again (QA-017, QA-019).
+    history.replaceState(history.state, "", location.pathname);
+  </script>}
+
+  {loadError && (
+    <StatusLine tone="error" role="alert" class="mb-10 font-bold">
+      {loadError}
+    </StatusLine>
+  )}
+
+  <p class="text-ash mb-12 leading-relaxed">{t.page.lead}</p>
+
+  {requests && offers && area && (
+    <div class="space-y-16">
+      <MyHelpRequests
+        requests={requests}
+        offers={offers}
+        area={area}
+        groups={groups}
+        skillNames={skillNames}
+        paused={paused}
+      />
+    </div>
+  )}
+</PageShell>

@@ -617,39 +617,39 @@ The notice describes requests and offers, the app starts sending the consent ver
 
 #### Automated
 
-- [x] 2.1 Both migrations apply on a clean database: `npx supabase db reset` (or the scratch copy)
-- [x] 2.2 Database suites pass, including `help_reports_test.sql` and the corrected `content_reports_test.sql`: `npm run test:db`
-- [x] 2.3 Unit tests pass, including the reason lists of all three migrations: `npm run test:unit`
-- [x] 2.4 Types are current and formatted
-- [x] 2.5 Type checking passes: `npx astro check`
-- [x] 2.6 Linting passes: `npm run lint`
+- [x] 2.1 Both migrations apply on a clean database: `npx supabase db reset` (or the scratch copy) — e641304
+- [x] 2.2 Database suites pass, including `help_reports_test.sql` and the corrected `content_reports_test.sql`: `npm run test:db` — e641304
+- [x] 2.3 Unit tests pass, including the reason lists of all three migrations: `npm run test:unit` — e641304
+- [x] 2.4 Types are current and formatted — e641304
+- [x] 2.5 Type checking passes: `npx astro check` — e641304
+- [x] 2.6 Linting passes: `npm run lint` — e641304
 
 #### Manual
 
-- [x] 2.7 In local Studio, a report on a request and one on an offer appear in `operator_list_content_reports()` with the snapshot
-- [x] 2.8 `operator_hide_content` and `operator_restore_content` on an offer behave as described and each appends one event
-- [x] 2.9 The migration is pushed to staging after a dry run that shows only this migration
+- [x] 2.7 In local Studio, a report on a request and one on an offer appear in `operator_list_content_reports()` with the snapshot — e641304
+- [x] 2.8 `operator_hide_content` and `operator_restore_content` on an offer behave as described and each appends one event — e641304
+- [x] 2.9 The migration is pushed to staging after a dry run that shows only this migration — e641304
 
 ### Phase 3: The person asking
 
 #### Automated
 
-- [ ] 3.1 Unit tests pass, including the new bounds, the contact exception and the catalogue test for `help.ts`: `npm run test:unit`
-- [ ] 3.2 Type checking passes: `npx astro check`
-- [ ] 3.3 Linting passes: `npm run lint`
-- [ ] 3.4 The build passes: `npm run build`
-- [ ] 3.5 Database suites still pass: `npm run test:db`
-- [ ] 3.6 Smoke passes against the preview with `ENABLED_LOCALES=pl,en,uk`: `npm run smoke`
+- [x] 3.1 Unit tests pass, including the new bounds, the contact exception and the catalogue test for `help.ts`: `npm run test:unit`
+- [x] 3.2 Type checking passes: `npx astro check`
+- [x] 3.3 Linting passes: `npm run lint`
+- [x] 3.4 The build passes: `npm run build`
+- [x] 3.5 Database suites still pass: `npm run test:db`
+- [x] 3.6 Smoke passes against the preview with `ENABLED_LOCALES=pl,en,uk`: `npm run smoke`
 
 #### Manual
 
-- [ ] 3.7 An eligible resident adds a request for a skill they do not hold, edits it, renews it once and sees no renew button afterwards
-- [ ] 3.8 A phone number in the description shows its message; a phone number in the details is saved
-- [ ] 3.9 "Przyjmij" is disabled until the details are written, the details are shown beside the button, and after accepting the row reads accepted with "Cofnij"
-- [ ] 3.10 "Nie, dziękuję" and "Cofnij" remove the offer from the list
-- [ ] 3.11 The fourth request shows the limit note; a closed request shows its erase date
-- [ ] 3.12 A resident 10 days old and one who moved 3 days ago see why they cannot ask, with the date it ends
-- [ ] 3.13 The page reads correctly in English and Ukrainian at phone width
+- [x] 3.7 An eligible resident adds a request for a skill they do not hold, edits it, renews it once and sees no renew button afterwards
+- [x] 3.8 A phone number in the description shows its message; a phone number in the details is saved
+- [x] 3.9 "Przyjmij" is disabled until the details are written, the details are shown beside the button, and after accepting the row reads accepted with "Cofnij"
+- [x] 3.10 "Nie, dziękuję" and "Cofnij" remove the offer from the list
+- [x] 3.11 The fourth request shows the limit note; a closed request shows its erase date
+- [x] 3.12 A resident 10 days old and one who moved 3 days ago see why they cannot ask, with the date it ends
+- [x] 3.13 The page reads correctly in English and Ukrainian at phone width
 
 ### Phase 4: The helper and reporting
 

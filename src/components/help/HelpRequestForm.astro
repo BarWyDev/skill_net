@@ -1,0 +1,157 @@
+---
+// The new help request form and the edit form of one request: a plain form POST, so it works
+// without JS. With JS, the text rule of src/lib/course-text.ts runs before the round trip, so a
+// phone number in the description does not cost the typed text. The endpoint and the database
+// check it again. Errors come back as a one-shot alert at the top of /pomoc (src/lib/flash.ts).
+import { COURSE_TEXT_BOUNDS, type CourseTextCode } from "@/lib/course-text";
+import { format } from "@/lib/i18n/format";
+import { help } from "@/lib/i18n/messages/help";
+import { BUTTON, INLINE_LINK } from "@/lib/site-styles";
+import { cn } from "@/lib/utils";
+import { helpMessage } from "@/lib/validation/help";
+import type { MyHelpRequestDTO } from "@/types";
+
+/** One category of the skill list, names already in the request's language. */
+export interface SkillGroup {
+  name: string;
+  skills: { slug: string; name: string }[];
+}
+
+type Props = { mode: "create"; groups: SkillGroup[] } | { mode: "edit"; request: MyHelpRequestDTO; skillName: string };
+
+const props = Astro.props;
+const { locale } = Astro.locals;
+const t = help[locale].form;
+// The script below reads its messages from here, so the catalogue's other languages never reach
+// the page.
+const TEXT_CODES: CourseTextCode[] = ["help_description_invalid", "help_description_contact", "help_details_invalid"];
+const textMessages = Object.fromEntries(TEXT_CODES.map((code) => [code, helpMessage(locale, code, "invalid_form")]));
+const request = props.mode === "edit" ? props.request : null;
+// Unique per form: the page holds one create form and one edit form per request.
+const id = (name: string) => `help-${request?.id ?? "new"}-${name}`;
+
+const FIELD = "field block w-full px-3 text-lg";
+const HINT = "text-ash mt-2 text-[0.9375rem] leading-relaxed";
+---
+
+<form
+  method="post"
+  action={props.mode === "create" ? "/api/pomoc/utworz" : "/api/pomoc/edytuj"}
+  class="space-y-8"
+  data-help-form
+  data-text-messages={JSON.stringify(textMessages)}
+>
+  {request && <input type="hidden" name="id" value={request.id} />}
+
+  {props.mode === "create" ? (
+    <div>
+      <label for={id("skill")} class="mb-2 block font-bold">
+        {t.skill}
+      </label>
+      <select
+        id={id("skill")}
+        name="skill_slug"
+        required
+        aria-describedby={id("skill-hint")}
+        class:list={cn(FIELD, "[&_option]:bg-graphite h-12 cursor-pointer scheme-dark sm:w-96")}
+      >
+        <option value="" disabled selected>
+          {t.choose}
+        </option>
+        {props.groups.map((group) => (
+          <optgroup label={group.name}>
+            {group.skills.map((skill) => (
+              <option value={skill.slug}>{skill.name}</option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+      <p id={id("skill-hint")} class:list={HINT}>
+        {t.skillHint}
+      </p>
+    </div>
+  ) : (
+    <p>
+      <span class="font-bold">{t.skillFixed}</span> {props.skillName}
+    </p>
+  )}
+
+  <div>
+    <label for={id("description")} class="mb-2 block font-bold">
+      {t.description}
+    </label>
+    <textarea
+      id={id("description")}
+      name="description"
+      required
+      minlength={COURSE_TEXT_BOUNDS.help_description.min}
+      maxlength={COURSE_TEXT_BOUNDS.help_description.max}
+      rows="4"
+      aria-describedby={id("description-hint")}
+      class:list={cn(FIELD, "resize-y py-3 leading-relaxed")}
+    >{request?.description}</textarea>
+    <p id={id("description-hint")} class:list={HINT}>
+      {format(t.descriptionHint, COURSE_TEXT_BOUNDS.help_description)}
+    </p>
+    <p class:list={HINT}>
+      {t.rulesNote}{" "}
+      <a href="/zasady" class:list={INLINE_LINK}>
+        {t.rulesLink}
+      </a>
+    </p>
+  </div>
+
+  <div>
+    <label for={id("details")} class="mb-2 block font-bold">
+      {t.details} <span class="text-ash font-normal">{t.optional}</span>
+    </label>
+    <textarea
+      id={id("details")}
+      name="details"
+      maxlength={COURSE_TEXT_BOUNDS.help_details.max}
+      rows="3"
+      aria-describedby={id("details-hint")}
+      class:list={cn(FIELD, "resize-y py-3 leading-relaxed")}
+    >{request?.details}</textarea>
+    <p id={id("details-hint")} class:list={HINT}>
+      {t.detailsHint}
+    </p>
+  </div>
+
+  <button type="submit" class:list={cn(BUTTON, "btn-primary w-full cursor-pointer sm:w-auto")}>
+    {props.mode === "create" ? t.submitCreate : t.submitEdit}
+  </button>
+</form>
+
+<script>
+  import { checkCourseText, type CourseTextField } from "@/lib/course-text";
+
+  const FIELDS: [name: string, field: CourseTextField][] = [
+    ["description", "help_description"],
+    ["details", "help_details"],
+  ];
+
+  for (const form of document.querySelectorAll<HTMLFormElement>("form[data-help-form]")) {
+    const messages = JSON.parse(form.dataset.textMessages ?? "{}") as Record<string, string | undefined>;
+    const inputs = FIELDS.flatMap(([name, field]) => {
+      const input = form.elements.namedItem(name);
+      return input instanceof HTMLTextAreaElement ? [{ input, field }] : [];
+    });
+    for (const { input } of inputs) {
+      input.addEventListener("input", () => {
+        input.setCustomValidity("");
+      });
+    }
+    form.addEventListener("submit", (event) => {
+      for (const { input, field } of inputs) {
+        const result = checkCourseText(input.value, field);
+        // A space still blocks the submit if a message is missing.
+        input.setCustomValidity(result.ok ? "" : (messages[result.code] ?? " "));
+      }
+      if (!form.checkValidity()) {
+        event.preventDefault();
+        form.reportValidity();
+      }
+    });
+  }
+</script>
