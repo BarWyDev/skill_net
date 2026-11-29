@@ -554,7 +554,7 @@ The notice describes reports, the app starts sending the consent version publish
 
 - [x] 4.8 The owner has read the new Polish paragraphs of `/prywatnosc` and accepts them — 9c44cae
 - [x] 4.9 `/prywatnosc` shows the new version date, and the translations show the Polish original below — 9c44cae
-- [ ] 4.10 On staging, an existing test account is sent to `/zgoda` once after the merge; a new Admin API account carries the new `consent_version`
-- [ ] 4.11 Staging walk: three residents report one course; it disappears for a fourth neighbour; the organiser sees why; the operator restores it by following the README only
-- [ ] 4.12 Staging walk: the operator hides a course; the organiser corrects it; the operator sees it as corrected and restores it
-- [ ] 4.13 The staging walk is repeated in English and Ukrainian, at phone width and at computer width
+- [x] 4.10 On staging, an existing test account is sent to `/zgoda` once after the merge; a new Admin API account carries the new `consent_version` — 9c44cae
+- [x] 4.11 Staging walk: three residents report one course; it disappears for a fourth neighbour; the organiser sees why; the operator restores it by following the README only — 9c44cae
+- [x] 4.12 Staging walk: the operator hides a course; the organiser corrects it; the operator sees it as corrected and restores it — 9c44cae
+- [x] 4.13 The staging walk is repeated in English and Ukrainian, at phone width and at computer width — 9c44cae
