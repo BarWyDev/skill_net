@@ -679,17 +679,17 @@ The notice describes requests and offers, the app starts sending the consent ver
 
 #### Automated
 
-- [x] 5.1 Unit tests pass, including the pinned hashes for the new version: `npm run test:unit`
-- [x] 5.2 Type checking passes: `npx astro check`
-- [x] 5.3 Linting passes: `npm run lint`
-- [x] 5.4 The build passes: `npm run build`
-- [x] 5.5 Database suites pass: `npm run test:db`
-- [x] 5.6 Smoke passes against the preview, including the header link and the privacy notice check: `npm run smoke`
-- [x] 5.7 The course-material guard passes: `scripts/check-no-course-material.sh`
+- [x] 5.1 Unit tests pass, including the pinned hashes for the new version: `npm run test:unit` — 71c1eed
+- [x] 5.2 Type checking passes: `npx astro check` — 71c1eed
+- [x] 5.3 Linting passes: `npm run lint` — 71c1eed
+- [x] 5.4 The build passes: `npm run build` — 71c1eed
+- [x] 5.5 Database suites pass: `npm run test:db` — 71c1eed
+- [x] 5.6 Smoke passes against the preview, including the header link and the privacy notice check: `npm run smoke` — 71c1eed
+- [x] 5.7 The course-material guard passes: `scripts/check-no-course-material.sh` — 71c1eed
 
 #### Manual
 
-- [x] 5.8 The owner has read the new Polish paragraphs of `/prywatnosc` and accepts them
+- [x] 5.8 The owner has read the new Polish paragraphs of `/prywatnosc` and accepts them — 71c1eed
 - [ ] 5.9 `/prywatnosc` shows the new version date, and the translations show the Polish original below
 - [ ] 5.10 The header fits at phone width in Polish, English and Ukrainian, signed in and signed out
 - [ ] 5.11 On staging, an existing test account is sent to `/zgoda` once after the merge; a new Admin API account carries the new `consent_version`
