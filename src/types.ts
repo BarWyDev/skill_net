@@ -372,3 +372,44 @@ export interface HelpOfferForRequesterDTO {
   /** The caller reported this offer. */
   reported: boolean;
 }
+
+/**
+ * An open request around the viewer for a skill the viewer holds (S-24). Never the person asking,
+ * the details, a count of offers or a creation date.
+ */
+export interface NearbyHelpRequestDTO {
+  id: string;
+  skillSlug: string;
+  categorySlug: string;
+  description: string;
+  /** The request's 2 km square. */
+  cell: Polygon;
+  /** The last open day (`YYYY-MM-DD`, Warsaw). */
+  expiresOn: string;
+  /** The state of the viewer's own offer on it, or null. */
+  offerState: HelpOfferState | null;
+  /** The viewer reported the request's current text. */
+  reported: boolean;
+}
+
+/** One of the viewer's offers of help, as the helper sees it. A withdrawn offer is not listed. */
+export interface MyHelpOfferDTO {
+  requestId: string;
+  skillSlug: string;
+  categorySlug: string;
+  description: string;
+  /** The helper's own note. */
+  note: string | null;
+  state: Exclude<HelpOfferState, "withdrawn">;
+  requestEnded: boolean;
+  /** The hand-over text: only while accepted, not hidden by the operator and up to 7 days after the end. */
+  details: string | null;
+  /** The last day the details are shown, while they are. */
+  detailsUntil: string | null;
+  /** The request's moderation state, or null. */
+  moderation: CourseModeration | null;
+  /** The operator's reason for a removed offer. */
+  removedReason: ReportReason | null;
+  /** The viewer reported the request's current text. */
+  reported: boolean;
+}

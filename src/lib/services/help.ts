@@ -7,7 +7,14 @@ import { REPORT_REASONS } from "@/lib/report-reasons";
 import type { Result } from "@/lib/services/courses";
 import type { SupabaseClient } from "@/lib/supabase";
 import { helpMessage } from "@/lib/validation/help";
-import type { HelpHiddenReason, HelpOfferForRequesterDTO, HelpRequestInput, MyHelpRequestDTO } from "@/types";
+import type {
+  HelpHiddenReason,
+  HelpOfferForRequesterDTO,
+  HelpRequestInput,
+  MyHelpOfferDTO,
+  MyHelpRequestDTO,
+  NearbyHelpRequestDTO,
+} from "@/types";
 
 // Never log input values here: descriptions, details and notes can name a place, a person or a phone.
 
@@ -166,5 +173,99 @@ export async function acceptHelpOffer(supabase: SupabaseClient, offerId: string,
 /** "No, thank you" for a waiting or resigned offer, and taking back an acceptance. */
 export async function dismissHelpOffer(supabase: SupabaseClient, offerId: string, locale: Locale): Promise<Result> {
   const { error } = await supabase.rpc("dismiss_help_offer", { p_offer_id: offerId });
+  return error ? { ok: false, message: helpErrorMessage(error, locale) } : { ok: true };
+}
+
+const offerStateSchema = z.enum(["waiting", "accepted", "resigned", "withdrawn", "dismissed", "removed"]);
+const polygonSchema = z.object({
+  type: z.literal("Polygon"),
+  coordinates: z.array(z.array(z.array(z.number()))),
+});
+
+const nearbyHelpRequestSchema = z.object({
+  id: z.string(),
+  skill_slug: z.string(),
+  category_slug: z.string(),
+  description: z.string(),
+  cell: polygonSchema,
+  expires_on: z.string(),
+  offer_state: offerStateSchema.nullable(),
+  reported: z.boolean(),
+});
+
+/** Open requests around the caller for skills the caller holds, ordered by square, then end, then id. */
+export async function getNearbyHelpRequests(supabase: SupabaseClient): Promise<NearbyHelpRequestDTO[]> {
+  const { data, error } = await supabase.rpc("get_nearby_help_requests");
+  if (error) throw new Error(`getNearbyHelpRequests: ${error.code}`);
+  return z
+    .array(nearbyHelpRequestSchema)
+    .parse(data)
+    .map((r) => ({
+      id: r.id,
+      skillSlug: r.skill_slug,
+      categorySlug: r.category_slug,
+      description: r.description,
+      cell: r.cell,
+      expiresOn: r.expires_on,
+      offerState: r.offer_state,
+      reported: r.reported,
+    }));
+}
+
+const myHelpOfferSchema = z.object({
+  request_id: z.string(),
+  skill_slug: z.string(),
+  category_slug: z.string(),
+  description: z.string(),
+  note: z.string().nullable(),
+  state: z.enum(["waiting", "accepted", "resigned", "dismissed", "removed"]),
+  request_ended: z.boolean(),
+  details: z.string().nullable(),
+  details_until: z.string().nullable(),
+  moderation: z.enum(["operator_hidden", "reports_pending"]).nullable(),
+  removed_reason: z.enum(REPORT_REASONS).nullable(),
+  reported: z.boolean(),
+});
+
+/** The caller's offers, newest first, until 30 days after each request ended. */
+export async function getMyHelpOffers(supabase: SupabaseClient): Promise<MyHelpOfferDTO[]> {
+  const { data, error } = await supabase.rpc("get_my_help_offers");
+  if (error) throw new Error(`getMyHelpOffers: ${error.code}`);
+  return z
+    .array(myHelpOfferSchema)
+    .parse(data)
+    .map((o) => ({
+      requestId: o.request_id,
+      skillSlug: o.skill_slug,
+      categorySlug: o.category_slug,
+      description: o.description,
+      note: o.note,
+      state: o.state,
+      requestEnded: o.request_ended,
+      details: o.details,
+      detailsUntil: o.details_until,
+      moderation: o.moderation,
+      removedReason: o.removed_reason,
+      reported: o.reported,
+    }));
+}
+
+type OfferHelpArgs = Database["public"]["Functions"]["offer_help"]["Args"];
+
+/** "Mogę pomóc", with an optional note. */
+export async function offerHelp(
+  supabase: SupabaseClient,
+  input: { requestId: string; note: string | null },
+  locale: Locale,
+): Promise<Result> {
+  // The generated types mark every RPC argument non-null, but SQL accepts a null note.
+  const args = { p_request_id: input.requestId, p_note: input.note } as OfferHelpArgs;
+  const { error } = await supabase.rpc("offer_help", args);
+  return error ? { ok: false, message: helpErrorMessage(error, locale) } : { ok: true };
+}
+
+/** Withdraws a waiting offer or resigns from an accepted one. */
+export async function withdrawHelpOffer(supabase: SupabaseClient, requestId: string, locale: Locale): Promise<Result> {
+  const { error } = await supabase.rpc("withdraw_help_offer", { p_request_id: requestId });
   return error ? { ok: false, message: helpErrorMessage(error, locale) } : { ok: true };
 }

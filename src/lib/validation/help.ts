@@ -91,7 +91,7 @@ export function parseUpdateHelpForm(form: FormData, locale: Locale): Parsed<Help
   return { success: true, data: { id: result.data.id, ...requestInput(result.data) } };
 }
 
-/** Parses a form that carries only the request id: renew, close. */
+/** Parses a form that carries only the request id: renew, close, withdraw an offer. */
 export function parseHelpIdForm(form: FormData, locale: Locale): Parsed<string> {
   const result = idSchema.safeParse(text(form, "id"));
   return result.success
@@ -105,6 +105,15 @@ export function parseDeleteHelpForm(form: FormData, locale: Locale): Parsed<stri
   return result.success
     ? { success: true, data: result.data.id }
     : { success: false, message: firstMessage(result.error, locale) };
+}
+
+const offerHelpSchema = z.object({ id: idSchema, note: helpText("offer_note") });
+
+/** Parses "Mogę pomóc": the request id and the optional note. */
+export function parseOfferHelpForm(form: FormData, locale: Locale): Parsed<{ requestId: string; note: string | null }> {
+  const result = offerHelpSchema.safeParse({ id: text(form, "id"), note: text(form, "note") });
+  if (!result.success) return { success: false, message: firstMessage(result.error, locale) };
+  return { success: true, data: { requestId: result.data.id, note: result.data.note } };
 }
 
 /** Parses a form that carries only an offer id: accept, dismiss, take back. */

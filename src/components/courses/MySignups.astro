@@ -85,7 +85,13 @@ const SMALL_BUTTON = "inline-flex min-h-11 items-center justify-center px-4 font
                     <p>{reportT.reported}</p>
                   </StatusLine>
                 ) : (
-                  <ReportForm courseId={signup.id} courseTitle={signup.title} scope="signup" />
+                  <ReportForm
+                    action="/api/kursy/zglos"
+                    kind="course"
+                    itemId={signup.id}
+                    label={signup.title}
+                    scope="signup"
+                  />
                 )}
               </div>
             )}

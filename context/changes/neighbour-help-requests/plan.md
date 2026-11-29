@@ -634,46 +634,46 @@ The notice describes requests and offers, the app starts sending the consent ver
 
 #### Automated
 
-- [x] 3.1 Unit tests pass, including the new bounds, the contact exception and the catalogue test for `help.ts`: `npm run test:unit`
-- [x] 3.2 Type checking passes: `npx astro check`
-- [x] 3.3 Linting passes: `npm run lint`
-- [x] 3.4 The build passes: `npm run build`
-- [x] 3.5 Database suites still pass: `npm run test:db`
-- [x] 3.6 Smoke passes against the preview with `ENABLED_LOCALES=pl,en,uk`: `npm run smoke`
+- [x] 3.1 Unit tests pass, including the new bounds, the contact exception and the catalogue test for `help.ts`: `npm run test:unit` — 7917b4b
+- [x] 3.2 Type checking passes: `npx astro check` — 7917b4b
+- [x] 3.3 Linting passes: `npm run lint` — 7917b4b
+- [x] 3.4 The build passes: `npm run build` — 7917b4b
+- [x] 3.5 Database suites still pass: `npm run test:db` — 7917b4b
+- [x] 3.6 Smoke passes against the preview with `ENABLED_LOCALES=pl,en,uk`: `npm run smoke` — 7917b4b
 
 #### Manual
 
-- [x] 3.7 An eligible resident adds a request for a skill they do not hold, edits it, renews it once and sees no renew button afterwards
-- [x] 3.8 A phone number in the description shows its message; a phone number in the details is saved
-- [x] 3.9 "Przyjmij" is disabled until the details are written, the details are shown beside the button, and after accepting the row reads accepted with "Cofnij"
-- [x] 3.10 "Nie, dziękuję" and "Cofnij" remove the offer from the list
-- [x] 3.11 The fourth request shows the limit note; a closed request shows its erase date
-- [x] 3.12 A resident 10 days old and one who moved 3 days ago see why they cannot ask, with the date it ends
-- [x] 3.13 The page reads correctly in English and Ukrainian at phone width
+- [x] 3.7 An eligible resident adds a request for a skill they do not hold, edits it, renews it once and sees no renew button afterwards — 7917b4b
+- [x] 3.8 A phone number in the description shows its message; a phone number in the details is saved — 7917b4b
+- [x] 3.9 "Przyjmij" is disabled until the details are written, the details are shown beside the button, and after accepting the row reads accepted with "Cofnij" — 7917b4b
+- [x] 3.10 "Nie, dziękuję" and "Cofnij" remove the offer from the list — 7917b4b
+- [x] 3.11 The fourth request shows the limit note; a closed request shows its erase date — 7917b4b
+- [x] 3.12 A resident 10 days old and one who moved 3 days ago see why they cannot ask, with the date it ends — 7917b4b
+- [x] 3.13 The page reads correctly in English and Ukrainian at phone width — 7917b4b
 
 ### Phase 4: The helper and reporting
 
 #### Automated
 
-- [ ] 4.1 Unit tests pass, including the catalogues: `npm run test:unit`
-- [ ] 4.2 Type checking passes: `npx astro check`
-- [ ] 4.3 Linting passes: `npm run lint`
-- [ ] 4.4 The build passes: `npm run build`
-- [ ] 4.5 Database suites still pass: `npm run test:db`
-- [ ] 4.6 Smoke passes against the preview: `npm run smoke`
+- [x] 4.1 Unit tests pass, including the catalogues: `npm run test:unit`
+- [x] 4.2 Type checking passes: `npx astro check`
+- [x] 4.3 Linting passes: `npm run lint`
+- [x] 4.4 The build passes: `npm run build`
+- [x] 4.5 Database suites still pass: `npm run test:db`
+- [x] 4.6 Smoke passes against the preview: `npm run smoke`
 
 #### Manual
 
-- [ ] 4.7 The request is listed for the neighbour with the skill and not for the one without; the one without sees the hint to add skills
-- [ ] 4.8 The person asking sees the note, the level or its absence, and the age band, and nothing else about the neighbour
-- [ ] 4.9 After acceptance the helper reads the details with the day they end; a resignation and a taken-back acceptance each show on the other side
-- [ ] 4.10 A second accepted helper reads the same details
-- [ ] 4.11 A closed request leaves the neighbours' list at once and the accepted helper still reads the details
-- [ ] 4.12 Three neighbours report a request: it leaves a fourth neighbour's list, and the person asking sees the pending state with the reasons and no note
-- [ ] 4.13 The person asking reports an offer: it leaves the list, and `operator_list_content_reports()` shows it with the note
-- [ ] 4.14 After `operator_hide_content` on the request the accepted helper loses the details; on an offer the helper sees it removed with the reason
-- [ ] 4.15 The course report form on `/kursy` works as before
-- [ ] 4.16 The page, the forms and every state read correctly in English and Ukrainian, at phone width and at computer width
+- [x] 4.7 The request is listed for the neighbour with the skill and not for the one without; the one without sees the hint to add skills
+- [x] 4.8 The person asking sees the note, the level or its absence, and the age band, and nothing else about the neighbour
+- [x] 4.9 After acceptance the helper reads the details with the day they end; a resignation and a taken-back acceptance each show on the other side
+- [x] 4.10 A second accepted helper reads the same details
+- [x] 4.11 A closed request leaves the neighbours' list at once and the accepted helper still reads the details
+- [x] 4.12 Three neighbours report a request: it leaves a fourth neighbour's list, and the person asking sees the pending state with the reasons and no note
+- [x] 4.13 The person asking reports an offer: it leaves the list, and `operator_list_content_reports()` shows it with the note
+- [x] 4.14 After `operator_hide_content` on the request the accepted helper loses the details; on an offer the helper sees it removed with the reason
+- [x] 4.15 The course report form on `/kursy` works as before
+- [x] 4.16 The page, the forms and every state read correctly in English and Ukrainian, at phone width and at computer width
 
 ### Phase 5: Privacy notice, consent version and navigation
 

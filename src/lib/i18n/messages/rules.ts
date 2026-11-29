@@ -14,7 +14,7 @@ export const pl = {
     "Zasady pomocy sąsiedzkiej i kursów w SkillNet, wskazówki, jak bezpiecznie spotkać się z nieznajomym, oraz jak zgłosić treść, która łamie zasady.",
   heading: "Zasady społeczności",
   intro:
-    "SkillNet opiera się na zaufaniu między sąsiadami. Te zasady dotyczą wszystkiego, co mieszkańcy piszą w serwisie, czyli dziś kursów sąsiedzkich.",
+    "SkillNet opiera się na zaufaniu między sąsiadami. Te zasady dotyczą wszystkiego, co mieszkańcy piszą w serwisie: kursów sąsiedzkich, próśb o pomoc i ofert pomocy.",
   rules: {
     heading: "Zasady",
     items: [
@@ -43,8 +43,10 @@ export const pl = {
     items: [
       "Przy każdym kursie na liście „W okolicy” i w „Moje zapisy” znajdziesz przycisk „Zgłoś”. Wybierasz powód z listy i możesz dopisać krótką notatkę.",
       "Zgłoszenia czyta wyłącznie operator serwisu.",
-      "Kurs zgłoszony przez trzy osoby znika z listy do czasu decyzji operatora.",
-      "Organizator nie dowiaduje się, kto zgłosił kurs, i nie widzi notatki. Widzi tylko, że kurs jest ukryty, oraz powód z listy.",
+      "Prośbę o pomoc zgłosisz przyciskiem „Zgłoś” w „Prośby w okolicy” albo w „Moje oferty pomocy”, a ofertę pomocy w „Moje prośby”, pod tą ofertą.",
+      "Kurs albo prośba zgłoszone przez trzy osoby znikają z listy do czasu decyzji operatora.",
+      "Oferta, którą zgłosisz, od razu znika z Twojej listy, a zgłoszenie trafia do operatora.",
+      "Autor nie dowiaduje się, kto zgłosił kurs albo prośbę, i nie widzi notatki. Widzi tylko, że treść jest ukryta, oraz powód z listy.",
     ],
   },
   operator: {
@@ -53,6 +55,7 @@ export const pl = {
       "Operator czyta zgłoszenia i decyduje: ukrywa kurs, który łamie zasady, albo przywraca go, gdy zgłoszenia były bezzasadne.",
       "Jeśli operator ukrył Twój kurs, zobaczysz powód w „Moje kursy”. Możesz poprawić kurs albo go usunąć. Po poprawce kurs wraca na listę dopiero wtedy, gdy przywróci go operator.",
       "Osoby zapisane na ukryty kurs przestają widzieć szczegóły spotkania.",
+      "Operator może też ukryć prośbę o pomoc albo usunąć ofertę pomocy. Ukrytą prośbę zobaczysz z powodem w „Moje prośby” i możesz ją poprawić albo usunąć; osoby, których oferty przyjęto, przestają widzieć jej szczegóły. Usuniętą ofertę zobaczysz z powodem w „Moje oferty pomocy”.",
     ],
   },
 };
@@ -65,7 +68,7 @@ export const en: RulesMessages = {
     "The rules of neighbour help and courses on SkillNet, advice on meeting a stranger safely, and how to report content that breaks the rules.",
   heading: "Community rules",
   intro:
-    "SkillNet rests on trust between neighbours. These rules cover everything residents write on the site, which today means neighbour courses.",
+    "SkillNet rests on trust between neighbours. These rules cover everything residents write on the site: neighbour courses, requests for help and offers of help.",
   rules: {
     heading: "The rules",
     items: [
@@ -94,8 +97,10 @@ export const en: RulesMessages = {
     items: [
       "Every course in the “Nearby” list and in “My sign-ups” has a “Report” button. You pick a reason from a list and may add a short note.",
       "Only the site’s operator reads reports.",
-      "A course reported by three people leaves the list until the operator decides.",
-      "The organiser does not learn who reported the course and does not see the note. They see only that the course is hidden, and the reason from the list.",
+      "You report a request for help with the “Report” button in “Requests nearby” or in “My offers of help”, and an offer of help in “My requests”, under that offer.",
+      "A course or a request reported by three people leaves the list until the operator decides.",
+      "An offer you report leaves your list at once, and the report goes to the operator.",
+      "The author does not learn who reported the course or the request and does not see the note. They see only that it is hidden, and the reason from the list.",
     ],
   },
   operator: {
@@ -104,6 +109,7 @@ export const en: RulesMessages = {
       "The operator reads reports and decides: hides a course that breaks the rules, or restores it when the reports were unfounded.",
       "If the operator hid your course, you will see the reason in “My courses”. You can correct the course or delete it. After a correction the course returns to the list only once the operator restores it.",
       "People signed up for a hidden course no longer see the meeting details.",
+      "The operator can also hide a request for help or remove an offer of help. You will see a hidden request with the reason in “My requests” and can correct it or delete it; people whose offers were accepted stop seeing its details. You will see a removed offer with the reason in “My offers of help”.",
     ],
   },
 };
@@ -114,7 +120,7 @@ export const uk: RulesMessages = {
     "Правила сусідської допомоги та курсів у SkillNet, поради, як безпечно зустрітися з незнайомою людиною, і як повідомити про вміст, що порушує правила.",
   heading: "Правила спільноти",
   intro:
-    "SkillNet тримається на довірі між сусідами. Ці правила стосуються всього, що мешканці пишуть на сайті, тобто сьогодні сусідських курсів.",
+    "SkillNet тримається на довірі між сусідами. Ці правила стосуються всього, що мешканці пишуть на сайті: сусідських курсів, прохань про допомогу і пропозицій допомоги.",
   rules: {
     heading: "Правила",
     items: [
@@ -143,8 +149,10 @@ export const uk: RulesMessages = {
     items: [
       "Біля кожного курсу в списку «Поблизу» і в розділі «Мої записи» є кнопка «Поскаржитися». Ви обираєте причину зі списку і можете додати коротку нотатку.",
       "Скарги читає лише оператор сайту.",
-      "Курс, на який поскаржилися троє людей, зникає зі списку до рішення оператора.",
-      "Організатор не дізнається, хто поскаржився на курс, і не бачить нотатки. Він бачить лише те, що курс приховано, і причину зі списку.",
+      "На прохання про допомогу можна поскаржитися кнопкою «Поскаржитися» в розділі «Прохання поблизу» або «Мої пропозиції допомоги», а на пропозицію допомоги — в розділі «Мої прохання», під цією пропозицією.",
+      "Курс або прохання, на які поскаржилися троє людей, зникають зі списку до рішення оператора.",
+      "Пропозиція, на яку ви поскаржилися, одразу зникає з вашого списку, а скарга надходить до оператора.",
+      "Автор не дізнається, хто поскаржився на курс чи прохання, і не бачить нотатки. Він бачить лише те, що вміст приховано, і причину зі списку.",
     ],
   },
   operator: {
@@ -153,6 +161,7 @@ export const uk: RulesMessages = {
       "Оператор читає скарги і вирішує: приховує курс, який порушує правила, або відновлює його, якщо скарги були безпідставні.",
       "Якщо оператор приховав ваш курс, ви побачите причину в розділі «Мої курси». Ви можете виправити курс або видалити його. Після виправлення курс повертається до списку лише тоді, коли його відновить оператор.",
       "Люди, записані на прихований курс, більше не бачать деталей зустрічі.",
+      "Оператор також може приховати прохання про допомогу або видалити пропозицію допомоги. Приховане прохання ви побачите з причиною в розділі «Мої прохання» і можете його виправити або видалити; люди, чиї пропозиції прийнято, перестають бачити його деталі. Видалену пропозицію ви побачите з причиною в розділі «Мої пропозиції допомоги».",
     ],
   },
 };

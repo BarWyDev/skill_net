@@ -2,10 +2,13 @@
 // The offers on one of the person's requests: the level when the skill has one, the account age as
 // a band, the note, and the state. Never a name, a square or a date of the helper. Accept hands the
 // details to that one person; "Nie, dziękuję" and taking an acceptance back both post to
-// /api/pomoc/odrzuc. Plain form POSTs, so everything works without JS.
+// /api/pomoc/odrzuc. Each offer can be reported (kind help_offer), which also dismisses it. Plain
+// form POSTs, so everything works without JS.
 import StatusLine from "@/components/StatusLine.astro";
+import ReportForm from "@/components/courses/ReportForm.astro";
 import { format } from "@/lib/i18n/format";
 import { help } from "@/lib/i18n/messages/help";
+import { reports } from "@/lib/i18n/messages/reports";
 import { INLINE_LINK, type StatusTone } from "@/lib/site-styles";
 import { cn } from "@/lib/utils";
 import type { HelpOfferForRequesterDTO, MyHelpRequestDTO } from "@/types";
@@ -115,6 +118,21 @@ const HINT = "text-ash mt-2 text-[0.9375rem] leading-relaxed";
             <p id={`offer-${offer.id}-dismiss-hint`} class:list={HINT}>
               {offer.state === "accepted" ? t.takeBackHint : t.declineHint}
             </p>
+            <div class="mt-4">
+              {offer.reported ? (
+                <StatusLine tone="neutral">
+                  <p>{reports[locale].form.reported}</p>
+                </StatusLine>
+              ) : (
+                <ReportForm
+                  action="/api/pomoc/zglos"
+                  kind="help_offer"
+                  itemId={offer.id}
+                  label={format(t.offer, { number: index + 1 })}
+                  scope="offer"
+                />
+              )}
+            </div>
           </article>
         </li>
       ))}

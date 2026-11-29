@@ -217,6 +217,9 @@ const readonlySteps = [
     ["delete", "usun", { id: NIL_UUID, confirm: "1" }],
     ["accept", "przyjmij", { offer_id: NIL_UUID }],
     ["dismiss", "odrzuc", { offer_id: NIL_UUID }],
+    ["offer", "oferuj", { id: NIL_UUID, note: "" }],
+    ["withdraw", "wycofaj", { id: NIL_UUID }],
+    ["report", "zglos", { kind: "help_request", id: NIL_UUID, reason: "offensive", note: "" }],
   ].map(([name, path, form]) => [
     `help ${name} redirects anonymous user`,
     () => request(`/api/pomoc/${path}`, { method: "POST", form }),

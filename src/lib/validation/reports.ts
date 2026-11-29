@@ -15,11 +15,24 @@ const MESSAGE_VALUES: Partial<Record<ErrorCode, Record<string, number>>> = {
   report_note_invalid: COURSE_TEXT_BOUNDS.report_note,
 };
 
-/** The message for a code in `locale`, or `fallback`'s when the catalogue has no such code. */
-export function reportMessage(locale: Locale, name: string | undefined, fallback: ErrorCode): string {
+/** The kinds of content a resident can report: the `p_kind` of report_content. */
+export const REPORT_KINDS = ["course", "help_request", "help_offer"] as const;
+export type ReportKind = (typeof REPORT_KINDS)[number];
+
+/**
+ * The message for a code in `locale`, or `fallback`'s when the catalogue has no such code. A
+ * message that names the item (not found, own, already sent) is picked for `kind`.
+ */
+export function reportMessage(
+  locale: Locale,
+  name: string | undefined,
+  fallback: ErrorCode,
+  kind: ReportKind = "course",
+): string {
   const errors = reports[locale].errors;
   const known = name !== undefined && Object.hasOwn(errors, name) ? (name as ErrorCode) : fallback;
-  return format(errors[known], MESSAGE_VALUES[known] ?? {});
+  const entry = errors[known];
+  return format(typeof entry === "string" ? entry : entry[kind], MESSAGE_VALUES[known] ?? {});
 }
 
 const reportSchema = z
@@ -52,15 +65,37 @@ export interface ReportInput {
   note: string | null;
 }
 
-/** Parses the report form of a course. Messages are in `locale` and safe to show. */
-export function parseReportForm(form: FormData, locale: Locale): Parsed<ReportInput> {
+/**
+ * Parses the report form of one item of `kind`. The kind comes from the endpoint, not the form.
+ * Messages are in `locale` and safe to show.
+ */
+export function parseReportForm(form: FormData, locale: Locale, kind: ReportKind = "course"): Parsed<ReportInput> {
   const result = reportSchema.safeParse({
     id: text(form, "id"),
     reason: text(form, "reason"),
     note: text(form, "note"),
   });
   if (!result.success) {
-    return { success: false, message: reportMessage(locale, result.error.issues.at(0)?.message, "invalid_form") };
+    return {
+      success: false,
+      message: reportMessage(locale, result.error.issues.at(0)?.message, "invalid_form", kind),
+    };
   }
   return { success: true, data: { itemId: result.data.id, reason: result.data.reason, note: result.data.note } };
+}
+
+const helpKindSchema = z.enum(["help_request", "help_offer"]);
+
+/**
+ * Parses the report form of a help request or an offer: the kind is a hidden field, and only these
+ * two are accepted, so /api/pomoc/zglos never reports a course.
+ */
+export function parseHelpReportForm(
+  form: FormData,
+  locale: Locale,
+): Parsed<ReportInput & { kind: z.infer<typeof helpKindSchema> }> {
+  const kind = helpKindSchema.safeParse(text(form, "kind"));
+  if (!kind.success) return { success: false, message: reportMessage(locale, "report_kind_invalid", "invalid_form") };
+  const parsed = parseReportForm(form, locale, kind.data);
+  return parsed.success ? { success: true, data: { kind: kind.data, ...parsed.data } } : parsed;
 }
