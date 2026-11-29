@@ -26,7 +26,8 @@ interface Props {
 
 // A quiet toggle list: each category is a fieldset, each skill a square checkbox that fills with the
 // signal accent. A checked skill opens an indented block underneath: its level radios on a
-// full-width row when it has levels, then its "use in crisis" checkbox.
+// full-width row when it has levels, then its "use in crisis" checkbox. A category that takes no
+// part in crises (everyday help) shows a hint under its name instead, and its skills open nothing.
 export function SkillsPicker({
   locale,
   categories,
@@ -43,8 +44,17 @@ export function SkillsPicker({
   return (
     <div className="space-y-8">
       {categories.map((category) => (
-        <fieldset key={category.slug} className="min-w-0">
-          <legend className="mb-2 font-bold">{category.name}</legend>
+        <fieldset
+          key={category.slug}
+          className="min-w-0"
+          aria-describedby={category.usedInCrisis ? undefined : `category-${category.slug}-hint`}
+        >
+          <legend className={cn("font-bold", category.usedInCrisis ? "mb-2" : "mb-1")}>{category.name}</legend>
+          {!category.usedInCrisis && (
+            <p id={`category-${category.slug}-hint`} className="text-ash mb-2 text-[0.9375rem] leading-relaxed">
+              {t.everydayHint}
+            </p>
+          )}
           <ul className="grid gap-x-6 sm:grid-cols-2">
             {skills
               .filter((skill) => skill.categorySlug === category.slug)
@@ -53,6 +63,7 @@ export function SkillsPicker({
                 const level = selected[skill.slug] ?? null;
                 const missingLevel = showMissingLevels && checked && skill.hasLevel && level === null;
                 const withLevels = checked && skill.hasLevel;
+                const withDetails = checked && (skill.hasLevel || category.usedInCrisis);
                 return (
                   <li key={skill.slug} className={cn(withLevels && "sm:col-span-2")}>
                     <label className="flex min-h-11 cursor-pointer items-center gap-4 py-1">
@@ -67,7 +78,7 @@ export function SkillsPicker({
                       <span className={cn(checked ? "text-chalk" : "text-ash")}>{skill.name}</span>
                     </label>
 
-                    {checked && (
+                    {withDetails && (
                       <div className={cn("mb-3 ml-3 border-l-2 pl-7", missingLevel ? "border-alarm" : "border-seam")}>
                         {withLevels && (
                           <fieldset
@@ -95,20 +106,22 @@ export function SkillsPicker({
                             {missingLevel && <FieldError id={`level-${skill.slug}-error`}>{t.chooseLevel}</FieldError>}
                           </fieldset>
                         )}
-                        <label className="flex min-h-11 cursor-pointer items-center gap-3">
-                          <input
-                            type="checkbox"
-                            checked={!crisisOff.has(skill.slug)}
-                            aria-label={format(t.useInCrisisFor, { skill: skill.name })}
-                            onChange={(e) => {
-                              onCrisis(skill.slug, e.target.checked);
-                            }}
-                            className="check"
-                          />
-                          <span className={cn("text-[0.9375rem]", crisisOff.has(skill.slug) && "text-ash")}>
-                            {t.useInCrisis}
-                          </span>
-                        </label>
+                        {category.usedInCrisis && (
+                          <label className="flex min-h-11 cursor-pointer items-center gap-3">
+                            <input
+                              type="checkbox"
+                              checked={!crisisOff.has(skill.slug)}
+                              aria-label={format(t.useInCrisisFor, { skill: skill.name })}
+                              onChange={(e) => {
+                                onCrisis(skill.slug, e.target.checked);
+                              }}
+                              className="check"
+                            />
+                            <span className={cn("text-[0.9375rem]", crisisOff.has(skill.slug) && "text-ash")}>
+                              {t.useInCrisis}
+                            </span>
+                          </label>
+                        )}
                       </div>
                     )}
                   </li>

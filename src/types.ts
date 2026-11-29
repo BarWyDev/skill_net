@@ -8,6 +8,8 @@ export type LocationSource = "postcode" | "pin";
 export interface SkillCategoryDTO {
   slug: string;
   name: string;
+  /** False for a category whose skills take no part in crises (everyday help). */
+  usedInCrisis: boolean;
 }
 
 export interface SkillDTO {

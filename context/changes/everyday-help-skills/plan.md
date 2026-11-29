@@ -310,34 +310,34 @@ Expand only: one new column with a default, new rows, one replaced function with
 
 #### Automated
 
-- [ ] 1.1 Migration and seed apply on a clean database
-- [ ] 1.2 Database tests pass
-- [ ] 1.3 Type check passes
-- [ ] 1.4 Linting passes
+- [x] 1.1 Migration and seed apply on a clean database — c0603a3
+- [x] 1.2 Database tests pass — c0603a3
+- [x] 1.3 Type check passes — c0603a3
+- [x] 1.4 Linting passes — c0603a3
 
 #### Manual
 
-- [ ] 1.5 Demo residents' crisis skills unchanged after reset
-- [ ] 1.6 Performance script still passes
-- [ ] 1.7 Migration applied to staging after a dry run
+- [x] 1.5 Demo residents' crisis skills unchanged after reset — c0603a3
+- [x] 1.6 Performance script still passes — c0603a3
+- [x] 1.7 Migration applied to staging after a dry run — c0603a3
 
 ### Phase 2: App: names, profile and checks
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass
-- [ ] 2.2 Type check passes
-- [ ] 2.3 Linting passes
-- [ ] 2.4 Build passes
-- [ ] 2.5 Database tests still pass
-- [ ] 2.6 Smoke passes against the local preview
+- [x] 2.1 Unit tests pass — 46c4fc4
+- [x] 2.2 Type check passes — 46c4fc4
+- [x] 2.3 Linting passes — 46c4fc4
+- [x] 2.4 Build passes — 46c4fc4
+- [x] 2.5 Database tests still pass — 46c4fc4
+- [x] 2.6 Smoke passes against the local preview — 46c4fc4
 
 #### Manual
 
-- [ ] 2.7 Profile shows the category correctly in three languages and two widths
-- [ ] 2.8 Profile status follows the three skill combinations
+- [x] 2.7 Profile shows the category correctly in three languages and two widths — 46c4fc4
+- [x] 2.8 Profile status follows the three skill combinations — 46c4fc4
 - [ ] 2.9 Map has the seventh filter and shows squares for it
-- [ ] 2.10 Course form offers an everyday skill
-- [ ] 2.11 Crisis exercise shows no everyday skill
+- [x] 2.10 Course form offers an everyday skill — 46c4fc4
+- [x] 2.11 Crisis exercise shows no everyday skill — 46c4fc4
 - [ ] 2.12 Staging walk in three languages with an unchanged exercise ranking
 - [ ] 2.13 Owner has read or accepted the English and Ukrainian names

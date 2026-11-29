@@ -659,17 +659,20 @@ export type Database = {
           name_pl: string
           slug: string
           sort: number
+          used_in_crisis: boolean
         }
         ComputedFields: never
         Insert: {
           name_pl: string
           slug: string
           sort: number
+          used_in_crisis?: boolean
         }
         Update: {
           name_pl?: string
           slug?: string
           sort?: number
+          used_in_crisis?: boolean
         }
         Relationships: []
       }

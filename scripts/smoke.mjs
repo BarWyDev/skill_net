@@ -228,6 +228,7 @@ const readonlySteps = [
   ],
   ["density map hides counts", () => request("/api/mapa"), { status: 200, bodyExcludes: '"count"' }],
   ["density map filters by category", () => request("/api/mapa?kategoria=medyczne"), { status: 200 }],
+  ["density map serves the everyday-help category", () => request("/api/mapa?kategoria=codzienne"), { status: 200 }],
   ["density map rejects unknown category", () => request("/api/mapa?kategoria=nie-ma"), { status: 400 }],
   ["privacy page renders", () => request("/prywatnosc"), { status: 200, cacheControlIncludes: "private" }],
   [

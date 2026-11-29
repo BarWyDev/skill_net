@@ -39,35 +39,35 @@ In a crisis, the most valuable local resource is people nearby with specific ski
 
 ## At a glance
 
-| ID   | Change ID                       | Outcome (user can …)                                                                       | Prerequisites                 | PRD refs              | Status   |
-| ---- | ------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------- | --------------------- | -------- |
-| S-01 | resident-skills-profile         | resident can record their skills (with level 1–3) and an approximate location              | —                             | FR-002, FR-003        | done     |
-| S-02 | coordinator-role-grant          | operator can grant the coordinator role, which opens a coordinator-only area               | —                             | FR-017                | done     |
-| S-03 | crisis-activation-ranked-list   | coordinator can activate crisis mode and see a ranked list of matched residents            | S-01, S-02, S-15              | US-01, FR-009, FR-010 | done     |
-| S-04 | crisis-deactivation             | coordinator can end crisis mode and return to everyday mode                                | S-03                          | FR-015                | done     |
-| S-05 | verified-sign-up-with-consent   | resident can sign up with a verified email and explicit data-processing consent            | —                             | FR-001                | done     |
-| S-06 | resident-phone-and-availability | resident can add an optional hidden phone number and declare availability                  | S-01                          | FR-004, FR-005        | done     |
-| S-07 | crisis-sms-alert-confirmation   | matched resident can receive a crisis SMS and answer YES/NO                                | S-03, S-06, Workers Paid plan | US-01, FR-011         | paused   |
-| S-08 | live-operational-list           | coordinator can watch confirmed people land on the operational list with contacts          | S-07                          | US-01, FR-012         | paused   |
-| S-09 | break-glass-contact-reveal      | coordinator can deliberately reveal all matched people's contacts, with the act logged     | S-03, S-06                    | FR-012                | done     |
-| S-10 | crisis-team-templates           | coordinator can get teams assembled from predefined templates                              | S-03                          | FR-014                | done     |
-| S-11 | public-skills-density-map       | anonymous visitor and resident can see the aggregated skills map of their area             | S-01                          | FR-008                | done     |
-| S-12 | data-visibility-controls        | resident can choose which of their data is visible, and in which mode                      | S-06                          | FR-006                | done     |
-| S-13 | pause-availability              | resident can pause their availability without deleting the account                         | S-01                          | FR-019                | done     |
-| S-14 | unregister-and-erase            | resident can unregister and immediately disappear from searches                            | S-01                          | FR-007                | done     |
-| S-15 | profile-postcode-minimisation   | resident's stored profile holds only the coarsened point, never the postcode typed         | S-01                          | FR-003                | done     |
-| S-16 | email-delivery                  | resident outside the team can receive the Polish confirmation email and confirm            | S-05                          | FR-001                | done     |
-| S-17 | neighbour-courses               | resident can offer a free course and signed-in neighbours can sign up for it               | S-01, S-11, S-12              | FR-020                | done     |
-| S-18 | interface-language-switch       | visitor can switch the public and sign-in pages to English or Ukrainian                    | —                             | FR-021                | done     |
-| S-19 | resident-area-translations      | resident can use their profile, courses, consent and privacy pages in English or Ukrainian | S-18                          | FR-021                | done     |
-| S-20 | coordinator-area-translations   | coordinator can run the coordinator area and crisis mode in English or Ukrainian           | S-18, S-19                    | FR-021                | done     |
-| S-21 | emails-in-chosen-language       | resident can receive SkillNet's emails in the language they chose                          | S-18                          | FR-021                | proposed |
-| S-22 | everyday-help-skills            | resident can add everyday-help skills to their profile, and they count on the map          | S-01, S-11                    | FR-022                | planning |
-| S-23 | content-reports-and-rules       | resident can report a course that breaks the community rules; the operator can hide it     | S-17                          | FR-023                | planning |
-| S-24 | neighbour-help-requests         | resident can ask for help tied to a skill, and matching neighbours can offer it            | S-17, S-22, S-23              | FR-024                | proposed |
-| S-25 | help-request-notifications      | resident can get an email about a matching help request or a new offer of help             | S-21, S-24, Workers Paid plan | FR-025                | proposed |
-| S-26 | help-confirmation-and-history   | person who asked can confirm the help; both people see it in a private history             | S-24                          | FR-026                | proposed |
-| S-27 | remote-help                     | resident can mark a help request or a course as possible remotely                          | S-24                          | FR-027, FR-020        | proposed |
+| ID   | Change ID                       | Outcome (user can …)                                                                       | Prerequisites                 | PRD refs              | Status      |
+| ---- | ------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------- | --------------------- | ----------- |
+| S-01 | resident-skills-profile         | resident can record their skills (with level 1–3) and an approximate location              | —                             | FR-002, FR-003        | done        |
+| S-02 | coordinator-role-grant          | operator can grant the coordinator role, which opens a coordinator-only area               | —                             | FR-017                | done        |
+| S-03 | crisis-activation-ranked-list   | coordinator can activate crisis mode and see a ranked list of matched residents            | S-01, S-02, S-15              | US-01, FR-009, FR-010 | done        |
+| S-04 | crisis-deactivation             | coordinator can end crisis mode and return to everyday mode                                | S-03                          | FR-015                | done        |
+| S-05 | verified-sign-up-with-consent   | resident can sign up with a verified email and explicit data-processing consent            | —                             | FR-001                | done        |
+| S-06 | resident-phone-and-availability | resident can add an optional hidden phone number and declare availability                  | S-01                          | FR-004, FR-005        | done        |
+| S-07 | crisis-sms-alert-confirmation   | matched resident can receive a crisis SMS and answer YES/NO                                | S-03, S-06, Workers Paid plan | US-01, FR-011         | paused      |
+| S-08 | live-operational-list           | coordinator can watch confirmed people land on the operational list with contacts          | S-07                          | US-01, FR-012         | paused      |
+| S-09 | break-glass-contact-reveal      | coordinator can deliberately reveal all matched people's contacts, with the act logged     | S-03, S-06                    | FR-012                | done        |
+| S-10 | crisis-team-templates           | coordinator can get teams assembled from predefined templates                              | S-03                          | FR-014                | done        |
+| S-11 | public-skills-density-map       | anonymous visitor and resident can see the aggregated skills map of their area             | S-01                          | FR-008                | done        |
+| S-12 | data-visibility-controls        | resident can choose which of their data is visible, and in which mode                      | S-06                          | FR-006                | done        |
+| S-13 | pause-availability              | resident can pause their availability without deleting the account                         | S-01                          | FR-019                | done        |
+| S-14 | unregister-and-erase            | resident can unregister and immediately disappear from searches                            | S-01                          | FR-007                | done        |
+| S-15 | profile-postcode-minimisation   | resident's stored profile holds only the coarsened point, never the postcode typed         | S-01                          | FR-003                | done        |
+| S-16 | email-delivery                  | resident outside the team can receive the Polish confirmation email and confirm            | S-05                          | FR-001                | done        |
+| S-17 | neighbour-courses               | resident can offer a free course and signed-in neighbours can sign up for it               | S-01, S-11, S-12              | FR-020                | done        |
+| S-18 | interface-language-switch       | visitor can switch the public and sign-in pages to English or Ukrainian                    | —                             | FR-021                | done        |
+| S-19 | resident-area-translations      | resident can use their profile, courses, consent and privacy pages in English or Ukrainian | S-18                          | FR-021                | done        |
+| S-20 | coordinator-area-translations   | coordinator can run the coordinator area and crisis mode in English or Ukrainian           | S-18, S-19                    | FR-021                | done        |
+| S-21 | emails-in-chosen-language       | resident can receive SkillNet's emails in the language they chose                          | S-18                          | FR-021                | proposed    |
+| S-22 | everyday-help-skills            | resident can add everyday-help skills to their profile, and they count on the map          | S-01, S-11                    | FR-022                | in-progress |
+| S-23 | content-reports-and-rules       | resident can report a course that breaks the community rules; the operator can hide it     | S-17                          | FR-023                | planning    |
+| S-24 | neighbour-help-requests         | resident can ask for help tied to a skill, and matching neighbours can offer it            | S-17, S-22, S-23              | FR-024                | proposed    |
+| S-25 | help-request-notifications      | resident can get an email about a matching help request or a new offer of help             | S-21, S-24, Workers Paid plan | FR-025                | proposed    |
+| S-26 | help-confirmation-and-history   | person who asked can confirm the help; both people see it in a private history             | S-24                          | FR-026                | proposed    |
+| S-27 | remote-help                     | resident can mark a help request or a course as possible remotely                          | S-24                          | FR-027, FR-020        | proposed    |
 
 ## Before pilot launch
 
@@ -409,10 +409,10 @@ Each of these can be planned inside its consuming slice, so none of them needed 
 - **Parallel with:** S-07, S-08, S-21, S-23
 - **Blockers:** —
 - **Unknowns:**
-  - Which skills make the final list? — Owner: user. Block: no; the default list is in `context/foundation/neighbour-help-plan.md`.
-  - Should any everyday skill count in a crisis type (for example shopping during a heat wave)? — Owner: user. Block: no; the default is no weight, so the crisis ranking does not change.
+  - Which skills make the final list? — Resolved on 2026-11-28: nine skills, with clearing snow and garden work as two; the list is in `context/foundation/neighbour-help-plan.md`.
+  - Should any everyday skill count in a crisis type (for example shopping during a heat wave)? — Resolved on 2026-11-28: no; a profile with only everyday skills is not matchable.
 - **Risk:** Sequenced first because it is the smallest slice and the later ones need it: without everyday skills a help request can name only crisis skills, and a resident without a specialist skill has nothing to put in the profile. The category shows up in every place that lists categories (profile, map filter, courses), so a missing translation would be visible at once; the Ukrainian names wait for a native reader (Open Roadmap Question 13).
-- **Status:** planning
+- **Status:** in-progress
 
 ### S-23: Resident reports content that breaks the rules
 

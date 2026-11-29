@@ -15,6 +15,7 @@ import { BUTTON } from "@/lib/site-styles";
 import { cn } from "@/lib/utils";
 import type { MyProfileDTO, NumberRevealDTO, TaxonomyDTO } from "@/types";
 import { takeFlashError } from "@/lib/flash";
+import { profileStatus } from "@/lib/profile-status";
 
 const { locale } = Astro.locals;
 const t = profileMessages[locale];
@@ -51,13 +52,15 @@ if (!supabase) {
   }
   reveals = await getMyNumberReveals(supabase).catch(() => null);
 }
+
+const status = profile && taxonomy ? profileStatus(profile, taxonomy) : null;
 ---
 
 <!-- PageShell's 42rem column keeps every line under 80 characters. -->
 <PageShell title={t.page.title} heading={t.page.heading}>
-  {profile && (
+  {profile && status && (
     <div class="space-y-3 text-lg">
-      {profile.paused ? (
+      {status === "paused" ? (
         <StatusLine tone="attention">
           <p class="font-bold">
             {profile.pausedUntil
@@ -71,12 +74,17 @@ if (!supabase) {
             </button>
           </form>
         </StatusLine>
-      ) : profile.complete && !profile.matchable ? (
+      ) : status === "noCrisisSkills" ? (
         <StatusLine tone="attention">
           <p class="font-bold">{t.status.noCrisisSkills}</p>
           <p class="text-ash mt-1 text-base">{t.status.noCrisisSkillsHint}</p>
         </StatusLine>
-      ) : profile.complete ? (
+      ) : status === "everydayOnly" ? (
+        <StatusLine tone="done">
+          <p class="font-bold">{t.status.everydayOnly}</p>
+          <p class="text-ash mt-1 text-base">{t.status.everydayOnlyHint}</p>
+        </StatusLine>
+      ) : status === "complete" ? (
         <StatusLine tone="done">
           <p class="font-bold">{t.status.complete}</p>
         </StatusLine>
