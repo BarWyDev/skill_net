@@ -146,6 +146,95 @@ export type Database = {
           },
         ]
       }
+      content_moderation_events: {
+        Row: {
+          action: string
+          id: number
+          item_id: string
+          kind: string
+          note: string
+          occurred_at: string
+          reason: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          id?: never
+          item_id: string
+          kind: string
+          note: string
+          occurred_at?: string
+          reason?: string | null
+        }
+        Update: {
+          action?: string
+          id?: never
+          item_id?: string
+          kind?: string
+          note?: string
+          occurred_at?: string
+          reason?: string | null
+        }
+        Relationships: []
+      }
+      content_reports: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          decision: string | null
+          id: string
+          item_id: string
+          item_snapshot: NonNullable<Json>
+          kind: string
+          note: string | null
+          reason: string
+          reporter_id: string
+          subject_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          decision?: string | null
+          id?: string
+          item_id: string
+          item_snapshot: NonNullable<Json>
+          kind: string
+          note?: string | null
+          reason: string
+          reporter_id: string
+          subject_id: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          decision?: string | null
+          id?: string
+          item_id?: string
+          item_snapshot?: NonNullable<Json>
+          kind?: string
+          note?: string | null
+          reason?: string
+          reporter_id?: string
+          subject_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "content_reports_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       coordinator_role_events: {
         Row: {
           action: string
@@ -211,6 +300,7 @@ export type Database = {
       courses: {
         Row: {
           capacity: number | null
+          content_changed_at: string | null
           created_at: string
           description: string
           duration_minutes: number
@@ -218,7 +308,11 @@ export type Database = {
           is_open: boolean
           meeting_details: string | null
           opened_at: string
+          operator_hidden_at: string | null
+          operator_hidden_reason: string | null
           organiser_id: string
+          reports_cleared_at: string | null
+          reports_hidden_at: string | null
           skill_slug: string
           title: string
           course_hidden_reason: string | null
@@ -226,6 +320,7 @@ export type Database = {
         ComputedFields: "course_hidden_reason"
         Insert: {
           capacity?: number | null
+          content_changed_at?: string | null
           created_at?: string
           description: string
           duration_minutes: number
@@ -233,12 +328,17 @@ export type Database = {
           is_open?: boolean
           meeting_details?: string | null
           opened_at?: string
+          operator_hidden_at?: string | null
+          operator_hidden_reason?: string | null
           organiser_id: string
+          reports_cleared_at?: string | null
+          reports_hidden_at?: string | null
           skill_slug: string
           title: string
         }
         Update: {
           capacity?: number | null
+          content_changed_at?: string | null
           created_at?: string
           description?: string
           duration_minutes?: number
@@ -246,7 +346,11 @@ export type Database = {
           is_open?: boolean
           meeting_details?: string | null
           opened_at?: string
+          operator_hidden_at?: string | null
+          operator_hidden_reason?: string | null
           organiser_id?: string
+          reports_cleared_at?: string | null
+          reports_hidden_at?: string | null
           skill_slug?: string
           title?: string
         }
@@ -905,6 +1009,19 @@ export type Database = {
       }
       check_reason: { Args: { p_reason: string }; Returns: string }
       coarsen_point: { Args: { p: unknown }; Returns: unknown }
+      content_decision_check: {
+        Args: { p_item_id: string; p_kind: string; p_note: string }
+        Returns: undefined
+      }
+      content_reported_by: {
+        Args: {
+          p_content_changed_at: string
+          p_item_id: string
+          p_kind: string
+          p_reporter_id: string
+        }
+        Returns: boolean
+      }
       course_active_signups: { Args: { p_course_id: string }; Returns: number }
       course_eligible_on: { Args: { p_user_id: string }; Returns: string }
       course_hidden_reason: {
@@ -1002,6 +1119,8 @@ export type Database = {
           duration_minutes: number
           id: string
           meeting_details: string
+          moderation: string
+          reported: boolean
           skill_name: string
           title: string
         }[]
@@ -1009,14 +1128,17 @@ export type Database = {
       get_my_courses: {
         Args: Record<PropertyKey, never>
         Returns: {
+          awaiting_review: boolean
           capacity: number
           description: string
           duration_minutes: number
           expires_on: string
           hidden_reason: string
           id: string
+          is_expired: boolean
           is_open: boolean
           meeting_details: string
+          moderation_reasons: string[]
           signup_count: number
           skill_slug: string
           title: string
@@ -1041,6 +1163,7 @@ export type Database = {
           id: string
           is_full: boolean
           places_left: number
+          reported: boolean
           signed_up: boolean
           skill_name: string
           title: string
@@ -1082,6 +1205,56 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      operator_hide_content: {
+        Args: {
+          p_item_id: string
+          p_kind: string
+          p_note: string
+          p_reason: string
+        }
+        Returns: string
+      }
+      operator_list_content_reports: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          changed_since_report: boolean
+          created_at: string
+          current_description: string
+          current_meeting_details: string
+          current_title: string
+          decided_at: string
+          decision: string
+          item_id: string
+          item_snapshot: Json
+          item_state: string
+          kind: string
+          note: string
+          reason: string
+          report_id: string
+          reporter_id: string
+          subject_id: string
+        }[]
+      }
+      operator_list_moderated_courses: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active_signups: number
+          description: string
+          edited_since_hidden: boolean
+          hidden_at: string
+          item_id: string
+          kind: string
+          meeting_details: string
+          operator_reason: string
+          state: string
+          title: string
+          undecided_reports: number
+        }[]
+      }
+      operator_restore_content: {
+        Args: { p_item_id: string; p_kind: string; p_note: string }
+        Returns: string
+      }
       pause_active: {
         Args: { p_at: string; p_paused_at: string; p_paused_until: string }
         Returns: boolean
@@ -1090,12 +1263,25 @@ export type Database = {
       profile_counts_on_map: { Args: { p_user_id: string }; Returns: boolean }
       profile_is_complete: { Args: { p_user_id: string }; Returns: boolean }
       profile_is_matchable: { Args: { p_user_id: string }; Returns: boolean }
+      purge_content_reports: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       record_my_consent: { Args: { p_version: string }; Returns: undefined }
       refresh_skills_density: {
         Args: { p_category: string }
         Returns: undefined
       }
       renew_course: { Args: { p_id: string }; Returns: undefined }
+      report_content: {
+        Args: {
+          p_item_id: string
+          p_kind: string
+          p_note: string
+          p_reason: string
+        }
+        Returns: undefined
+      }
       resume_my_availability: {
         Args: Record<PropertyKey, never>
         Returns: undefined

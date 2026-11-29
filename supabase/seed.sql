@@ -47,7 +47,7 @@ select
   'mieszkaniec-' || lpad(i::text, 3, '0') || '@seed.skillnet.test',
   '',
   '{"provider":"email","providers":["email"]}',
-  '{"consent_version":"2026-10-21"}',
+  '{"consent_version":"2026-11-29"}',
   now() - interval '30 days',
   now() - interval '30 days',
   now() - interval '30 days',

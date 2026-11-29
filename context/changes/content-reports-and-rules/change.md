@@ -1,9 +1,9 @@
 ---
 change_id: content-reports-and-rules
 title: "Report a course; operator hides or restores; community rules page"
-status: planned
+status: implementing
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 ## Notes

@@ -488,17 +488,17 @@ The notice describes reports, the app starts sending the consent version publish
 
 #### Automated
 
-- [ ] 1.1 The migration applies on a clean database: `npx supabase db reset`
-- [ ] 1.2 Database suites pass, including the new one and the unchanged grants suite: `npm run test:db`
-- [ ] 1.3 Types are current: `npm run db:types` leaves no diff after the commit
-- [ ] 1.4 Type checking passes with the app unchanged: `npx astro check`
-- [ ] 1.5 Linting passes: `npm run lint`
+- [x] 1.1 The migration applies on a clean database: `npx supabase db reset`
+- [x] 1.2 Database suites pass, including the new one and the unchanged grants suite: `npm run test:db`
+- [x] 1.3 Types are current: `npm run db:types` leaves no diff after the commit
+- [x] 1.4 Type checking passes with the app unchanged: `npx astro check`
+- [x] 1.5 Linting passes: `npm run lint`
 
 #### Manual
 
-- [ ] 1.6 In local Studio, `operator_list_content_reports()` runs as the SQL editor's role and returns no rows on a fresh database
-- [ ] 1.7 A report sent with `report_content` from a test resident's session appears in that list with the snapshot
-- [ ] 1.8 The migration is pushed to staging and S-22's branch state was checked first
+- [x] 1.6 In local Studio, `operator_list_content_reports()` runs as the SQL editor's role and returns no rows on a fresh database
+- [x] 1.7 A report sent with `report_content` from a test resident's session appears in that list with the snapshot
+- [x] 1.8 The migration is pushed to staging and S-22's branch state was checked first
 
 ### Phase 2: Community rules page
 

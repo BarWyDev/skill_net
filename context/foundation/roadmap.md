@@ -3,7 +3,7 @@ project: SkillNet
 version: 1
 status: draft
 created: 2026-09-26
-updated: 2026-11-28
+updated: 2026-11-29
 prd_version: 3
 main_goal: market-feedback
 top_blocker: decisions
@@ -63,7 +63,7 @@ In a crisis, the most valuable local resource is people nearby with specific ski
 | S-20 | coordinator-area-translations   | coordinator can run the coordinator area and crisis mode in English or Ukrainian           | S-18, S-19                    | FR-021                | done        |
 | S-21 | emails-in-chosen-language       | resident can receive SkillNet's emails in the language they chose                          | S-18                          | FR-021                | proposed    |
 | S-22 | everyday-help-skills            | resident can add everyday-help skills to their profile, and they count on the map          | S-01, S-11                    | FR-022                | in-progress |
-| S-23 | content-reports-and-rules       | resident can report a course that breaks the community rules; the operator can hide it     | S-17                          | FR-023                | planning    |
+| S-23 | content-reports-and-rules       | resident can report a course that breaks the community rules; the operator can hide it     | S-17                          | FR-023                | in-progress |
 | S-24 | neighbour-help-requests         | resident can ask for help tied to a skill, and matching neighbours can offer it            | S-17, S-22, S-23              | FR-024                | proposed    |
 | S-25 | help-request-notifications      | resident can get an email about a matching help request or a new offer of help             | S-21, S-24, Workers Paid plan | FR-025                | proposed    |
 | S-26 | help-confirmation-and-history   | person who asked can confirm the help; both people see it in a private history             | S-24                          | FR-026                | proposed    |
@@ -427,7 +427,7 @@ Each of these can be planned inside its consuming slice, so none of them needed 
   - How many distinct reports hide an item before the operator has looked? — Owner: user. Block: no; three is the default.
   - Who reads the reports once the pilot runs, and how fast? — Owner: user. Block: no for planning; see Open Roadmap Question 16.
 - **Risk:** Sequenced before help requests because a request is the first content written by a person who may be vulnerable, and it must not ship without a way to flag abuse. A report is itself personal data (who reported what), so the privacy notice changes and a new consent version follows (Open Roadmap Question 15). Reports can also be used to silence a neighbour, so each resident's reports are limited and a hidden item is restored by the operator, never deleted automatically.
-- **Status:** planning
+- **Status:** in-progress
 
 ### S-24: Resident asks neighbours for help
 

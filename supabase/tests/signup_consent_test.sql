@@ -42,12 +42,12 @@ select is(
 -- A: a GoTrue-shaped email sign-up with the current version.
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values (
   'aaaaaaaa-0000-0000-0000-000000000001', 'a@test.local',
-  '{"provider":"email","providers":["email"]}', '{"consent_version":"2026-10-21"}'
+  '{"provider":"email","providers":["email"]}', '{"consent_version":"2026-11-29"}'
 );
 
 select results_eq(
   $$ select version, source from public.consent_events where user_id = 'aaaaaaaa-0000-0000-0000-000000000001' $$,
-  $$ values ('2026-10-21'::text, 'signup'::text) $$,
+  $$ values ('2026-11-29'::text, 'signup'::text) $$,
   'signup_records: an email sign-up with a published version writes one signup row'
 );
 
@@ -101,7 +101,7 @@ select is(
 -- Another consenting user, so A has someone else's row to not see.
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values (
   'aaaaaaaa-0000-0000-0000-000000000004', 'd@test.local',
-  '{"provider":"email","providers":["email"]}', '{"consent_version":"2026-10-21"}'
+  '{"provider":"email","providers":["email"]}', '{"consent_version":"2026-11-29"}'
 );
 
 set local role authenticated;
@@ -139,7 +139,7 @@ select throws_ok(
 );
 select is(
   public.my_latest_consent_version(),
-  '2026-10-21',
+  '2026-11-29',
   'latest_version: A''s latest consent is the sign-up version'
 );
 
@@ -374,7 +374,7 @@ reset role;
 select is(
   (select array_agg(version order by version) from public.consent_versions where retired_at is not null),
   array['2026-10-06', '2026-10-10', '2026-10-19']::text[],
-  'retired: every version before the one the app sends is retired'
+  'retired: every version before 2026-10-21 is retired; 2026-10-21 waits for a later migration'
 );
 select throws_ok(
   $$ insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values (
@@ -391,7 +391,8 @@ select is(
   'retired_creates_nothing: a refused retired-version sign-up leaves no account'
 );
 
--- Publishing a new version never retires the previous one: both are accepted until step 3.
+-- Publishing a new version never retires the previous one: both are accepted until step 3. The
+-- same holds for 2026-10-21 beside 2026-11-29, which the content-reports migration published.
 insert into public.consent_versions (version) values ('2099-02-01');
 
 select lives_ok(

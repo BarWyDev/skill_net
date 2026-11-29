@@ -1,13 +1,13 @@
 -- Unregister and erase guarantees: the access boundary, the recent-password re-auth window (with
--- nothing deleted on refusal), the full cascade of the caller's personal data, the resident leaving
--- an active crisis list, the audit ids surviving, other residents untouched, and a coordinator
--- erasing themselves with their role.
+-- nothing deleted on refusal), the full cascade of the caller's personal data (content reports on
+-- both sides included), the resident leaving an active crisis list, the audit ids surviving, other
+-- residents untouched, and a coordinator erasing themselves with their role.
 -- Run with `npm run test:db`. Everything is rolled back at the end.
 
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(27);
+select plan(29);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures (as postgres: bypasses RLS, triggers still apply)
@@ -48,6 +48,25 @@ select user_id, 'elektryk', 2 from public.profiles;
 insert into public.profile_contacts (user_id, phone) values
   ('eeeeeeee-0000-0000-0000-000000000001', '+48600000001'),
   ('eeeeeeee-0000-0000-0000-000000000002', '+48600000002');
+
+-- Content reports (S-23). R reported O's course and O reported R's. P and Q have a profile with no
+-- location or skill, so no crisis matches them; the report between them must survive R's erasure.
+insert into auth.users (id, email) values
+  ('eeeeeeee-0000-0000-0000-000000000003', 'p@test.local'),
+  ('eeeeeeee-0000-0000-0000-000000000004', 'q@test.local');
+insert into public.profiles (user_id) values
+  ('eeeeeeee-0000-0000-0000-000000000003'),
+  ('eeeeeeee-0000-0000-0000-000000000004');
+
+insert into public.courses (id, organiser_id, skill_slug, title, description, duration_minutes) values
+  ('dddddddd-0000-0000-0000-000000000001', 'eeeeeeee-0000-0000-0000-000000000001', 'elektryk', 'Kurs R', 'Kurs mieszkańca, który się wyrejestruje', 60),
+  ('dddddddd-0000-0000-0000-000000000002', 'eeeeeeee-0000-0000-0000-000000000002', 'elektryk', 'Kurs O', 'Kurs mieszkańca, który zostaje', 60),
+  ('dddddddd-0000-0000-0000-000000000004', 'eeeeeeee-0000-0000-0000-000000000004', 'elektryk', 'Kurs Q', 'Kurs innego mieszkańca', 60);
+
+insert into public.content_reports (reporter_id, subject_id, kind, item_id, reason, item_snapshot) values
+  ('eeeeeeee-0000-0000-0000-000000000001', 'eeeeeeee-0000-0000-0000-000000000002', 'course', 'dddddddd-0000-0000-0000-000000000002', 'offensive', '{}'),
+  ('eeeeeeee-0000-0000-0000-000000000002', 'eeeeeeee-0000-0000-0000-000000000001', 'course', 'dddddddd-0000-0000-0000-000000000001', 'unsafe', '{}'),
+  ('eeeeeeee-0000-0000-0000-000000000003', 'eeeeeeee-0000-0000-0000-000000000004', 'course', 'dddddddd-0000-0000-0000-000000000004', 'misleading', '{}');
 
 create temp table crisis_ids (name text primary key, id uuid);
 grant select, insert on crisis_ids to authenticated;
@@ -205,6 +224,19 @@ select is(
   (select count(*) from public.crisis_matches where user_id = 'eeeeeeee-0000-0000-0000-000000000001'),
   0::bigint,
   'erase_cascade: R''s crisis match row is gone'
+);
+select is(
+  (select count(*) from public.content_reports
+   where 'eeeeeeee-0000-0000-0000-000000000001' in (reporter_id, subject_id)),
+  0::bigint,
+  'erase_cascade: the report R sent and the report about R''s course are gone'
+);
+select is(
+  (select count(*) from public.content_reports
+   where reporter_id = 'eeeeeeee-0000-0000-0000-000000000003'
+     and subject_id = 'eeeeeeee-0000-0000-0000-000000000004'),
+  1::bigint,
+  'others_untouched: a report between two other residents remains'
 );
 select is(
   (select count(*) from public.contact_reveal_subjects where user_id = 'eeeeeeee-0000-0000-0000-000000000001'),
