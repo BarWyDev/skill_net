@@ -3,7 +3,7 @@ change_id: everyday-help-skills
 title: "Everyday-help skills: a seventh taxonomy category with no level"
 status: implementing
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 ## Notes
@@ -21,3 +21,4 @@ PR #162 was merged on 2026-11-28. The plans for S-22 and S-23 are in PR #163 (`d
 - The clean-database run, the database tests and the performance script ran on a separate local database (a copy of `supabase/` with its own project id and ports), because the usual local database is shared with other worktrees and a reset there would drop their migrations.
 - The demo seed was compared before and after: the 1252 crisis-skill rows of the 500 residents have the same hash, and three exercise scenarios give the same rows under the old and the new `profile_is_matchable`. Tied rows change position between any two activations, because the tie-break hashes the crisis id; compare by rank, not by position.
 - Performance on 20,500 profiles: activation in about 230 ms, radius filter on `profiles_location_idx`.
+- The migration was pushed to staging on 2026-11-29, after a dry run that listed only it. Staging runs the old code until this branch merges: it shows the new category with Polish names and the crisis checkbox.

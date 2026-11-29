@@ -310,16 +310,16 @@ Expand only: one new column with a default, new rows, one replaced function with
 
 #### Automated
 
-- [x] 1.1 Migration and seed apply on a clean database
-- [x] 1.2 Database tests pass
-- [x] 1.3 Type check passes
-- [x] 1.4 Linting passes
+- [x] 1.1 Migration and seed apply on a clean database — c0603a3
+- [x] 1.2 Database tests pass — c0603a3
+- [x] 1.3 Type check passes — c0603a3
+- [x] 1.4 Linting passes — c0603a3
 
 #### Manual
 
-- [ ] 1.5 Demo residents' crisis skills unchanged after reset
-- [ ] 1.6 Performance script still passes
-- [ ] 1.7 Migration applied to staging after a dry run
+- [x] 1.5 Demo residents' crisis skills unchanged after reset — c0603a3
+- [x] 1.6 Performance script still passes — c0603a3
+- [x] 1.7 Migration applied to staging after a dry run — c0603a3
 
 ### Phase 2: App: names, profile and checks
 
