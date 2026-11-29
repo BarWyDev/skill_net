@@ -80,6 +80,9 @@ export const pl = {
     description: "Opis",
     descriptionHint:
       "Czego się nauczymy i dla kogo jest kurs. Sąsiedzi nie zobaczą Twojego imienia, więc nie podpisuj się i nie podawaj telefonu ani adresu e-mail.",
+    /** Followed by the link `rulesLink` to /zasady. */
+    rulesNote: "Kurs musi być bezpłatny i zgodny z zasadami.",
+    rulesLink: "Zasady społeczności",
     duration: "Czas trwania",
     capacity: "Liczba miejsc",
     capacityHint: "Od 1 do {max}. Puste: bez limitu.",
@@ -239,6 +242,8 @@ export const en: CourseMessages = {
     description: "Description",
     descriptionHint:
       "What we will learn and who the course is for. Neighbours will not see your name, so do not sign it and do not give a phone number or an email address.",
+    rulesNote: "A course must be free and follow the rules.",
+    rulesLink: "Community rules",
     duration: "Duration",
     capacity: "Number of places",
     capacityHint: "1 to {max}. Empty: no limit.",
@@ -396,6 +401,8 @@ export const uk: CourseMessages = {
     description: "Опис",
     descriptionHint:
       "Чого ми навчимося і для кого цей курс. Сусіди не побачать вашого імені, тому не підписуйтеся і не вказуйте номера телефону чи електронної адреси.",
+    rulesNote: "Курс має бути безплатним і відповідати правилам.",
+    rulesLink: "Правила спільноти",
     duration: "Тривалість",
     capacity: "Кількість місць",
     capacityHint: "Від 1 до {max}. Порожньо: без обмеження.",

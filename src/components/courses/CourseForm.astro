@@ -4,7 +4,7 @@
 // in the description does not cost the typed text. The endpoint and the database check it again.
 // Errors come back as a one-shot alert at the top of /kursy (src/lib/flash.ts).
 import { COURSE_TEXT_BOUNDS } from "@/lib/course-text";
-import { BUTTON } from "@/lib/site-styles";
+import { BUTTON, INLINE_LINK } from "@/lib/site-styles";
 import { cn } from "@/lib/utils";
 import { format } from "@/lib/i18n/format";
 import { courses } from "@/lib/i18n/messages/courses";
@@ -112,6 +112,12 @@ const HINT = "text-ash mt-2 text-[0.9375rem] leading-relaxed";
     >{course?.description}</textarea>
     <p id={id("description-hint")} class:list={HINT}>
       {t.descriptionHint}
+    </p>
+    <p class:list={HINT}>
+      {t.rulesNote}{" "}
+      <a href="/zasady" class:list={INLINE_LINK}>
+        {t.rulesLink}
+      </a>
     </p>
   </div>
 

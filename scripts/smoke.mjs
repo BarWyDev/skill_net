@@ -231,6 +231,14 @@ const readonlySteps = [
   ["density map serves the everyday-help category", () => request("/api/mapa?kategoria=codzienne"), { status: 200 }],
   ["density map rejects unknown category", () => request("/api/mapa?kategoria=nie-ma"), { status: 400 }],
   ["privacy page renders", () => request("/prywatnosc"), { status: 200, cacheControlIncludes: "private" }],
+  // The community rules (S-23) are public, carry the emergency number, and are linked from every
+  // footer. The page passes the auth middleware, so it is never cached as `public`.
+  [
+    "rules page renders",
+    () => request("/zasady"),
+    { status: 200, bodyIncludes: "112", cacheControlIncludes: "private" },
+  ],
+  ["landing page links the rules", () => request("/"), { status: 200, bodyIncludes: 'href="/zasady"' }],
   [
     "confirm without token redirects to link error",
     () => request("/auth/confirm"),
@@ -323,6 +331,11 @@ const languageSteps = [
       return { ...english, body: plain.body === english.body ? "same body" : "different body" };
     },
     { status: 200, bodyIncludes: "same body", cacheControlIncludes: "public" },
+  ],
+  [
+    "rules page reads in English with the language cookie",
+    () => langRequest("/zasady", { cookie: `${LANG_COOKIE}=en` }),
+    { status: 200, bodyIncludes: "Meeting a stranger safely", cacheControlIncludes: "private" },
   ],
   // The privacy notice is a courtesy translation: it must carry the binding Polish text as well.
   [

@@ -10,11 +10,12 @@ test("the consent version uses the YYYY-MM-DD format of the seeded row", () => {
   assert.ok(!Number.isNaN(Date.parse(`${CURRENT_CONSENT_VERSION}T00:00:00Z`)));
 });
 
-test("the consent page, the notice, auth routes and assets are exempt from the gate", () => {
+test("the consent page, the notice, the rules, auth routes and assets are exempt from the gate", () => {
   for (const path of [
     "/zgoda",
     "/api/zgoda",
     "/prywatnosc",
+    "/zasady",
     "/auth/signin",
     "/auth/confirm",
     "/api/auth/signout",
@@ -38,6 +39,7 @@ test("every other path is gated, including look-alike prefixes", () => {
     "/api/mapa",
     "/koordynator",
     "/zgodax",
+    "/zasadyx",
     "/authx",
     "/og-image.pngx",
     "/api/profile",
