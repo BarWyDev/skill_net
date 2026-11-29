@@ -690,8 +690,8 @@ The notice describes requests and offers, the app starts sending the consent ver
 #### Manual
 
 - [x] 5.8 The owner has read the new Polish paragraphs of `/prywatnosc` and accepts them — 71c1eed
-- [ ] 5.9 `/prywatnosc` shows the new version date, and the translations show the Polish original below
-- [ ] 5.10 The header fits at phone width in Polish, English and Ukrainian, signed in and signed out
+- [x] 5.9 `/prywatnosc` shows the new version date, and the translations show the Polish original below
+- [x] 5.10 The header fits at phone width in Polish, English and Ukrainian, signed in and signed out
 - [ ] 5.11 On staging, an existing test account is sent to `/zgoda` once after the merge; a new Admin API account carries the new `consent_version`
 - [ ] 5.12 Staging walk with three accounts: the request is visible only to the neighbour with the skill; the details reach only the accepted helper; a resignation and a taken-back acceptance show on the other side
 - [ ] 5.13 Staging walk: a reported request is hidden after the third report and restored by the operator by following the README only; a reported offer is removed by the operator
