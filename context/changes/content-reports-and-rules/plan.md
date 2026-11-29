@@ -504,18 +504,18 @@ The notice describes reports, the app starts sending the consent version publish
 
 #### Automated
 
-- [x] 2.1 Unit tests pass, including the catalogue test for `rules.ts` and the consent gate test: `npm run test:unit`
-- [x] 2.2 Type checking passes: `npx astro check`
-- [x] 2.3 Linting passes: `npm run lint`
-- [x] 2.4 The build passes: `npm run build`
-- [x] 2.5 Smoke passes against the preview with `ENABLED_LOCALES=pl,en,uk`: `npm run smoke`
+- [x] 2.1 Unit tests pass, including the catalogue test for `rules.ts` and the consent gate test: `npm run test:unit` — 9432e1b
+- [x] 2.2 Type checking passes: `npx astro check` — 9432e1b
+- [x] 2.3 Linting passes: `npm run lint` — 9432e1b
+- [x] 2.4 The build passes: `npm run build` — 9432e1b
+- [x] 2.5 Smoke passes against the preview with `ENABLED_LOCALES=pl,en,uk`: `npm run smoke` — 9432e1b
 
 #### Manual
 
-- [x] 2.6 `/zasady` reads well in Polish, English and Ukrainian at phone width and at computer width
-- [x] 2.7 The footer shows both links on the landing page, `/mapa`, `/kursy` and `/zgoda`
-- [x] 2.8 A resident held at `/zgoda` can open `/zasady` and come back
-- [x] 2.9 The owner has read the Polish rules and accepts the wording
+- [x] 2.6 `/zasady` reads well in Polish, English and Ukrainian at phone width and at computer width — 9432e1b
+- [x] 2.7 The footer shows both links on the landing page, `/mapa`, `/kursy` and `/zgoda` — 9432e1b
+- [x] 2.8 A resident held at `/zgoda` can open `/zasady` and come back — 9432e1b
+- [x] 2.9 The owner has read the Polish rules and accepts the wording — 9432e1b
 
 ### Phase 3: Reporting in the app
 
