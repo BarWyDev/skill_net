@@ -267,6 +267,13 @@ const readonlySteps = [
     { status: 200, bodyIncludes: "112", cacheControlIncludes: "private" },
   ],
   ["landing page links the rules", () => request("/"), { status: 200, bodyIncludes: 'href="/zasady"' }],
+  // The neighbour-help page is for signed-in residents only, and so is its header link (S-24).
+  ["landing page hides the help link", () => request("/"), { status: 200, bodyExcludes: 'href="/pomoc"' }],
+  [
+    "privacy notice describes help requests",
+    () => request("/prywatnosc"),
+    { status: 200, bodyIncludes: "Prośbę o pomoc widzą zalogowani mieszkańcy" },
+  ],
   [
     "confirm without token redirects to link error",
     () => request("/auth/confirm"),
@@ -496,6 +503,7 @@ const writeSteps = [
     () => request("/auth/confirm", { method: "POST", form: { token_hash: "smoke-not-a-token", type: "magiclink" } }),
     { status: 200, bodyIncludes: 'action="/api/auth/signout"', cacheControlIncludes: "no-store" },
   ],
+  ["profil links neighbour help", () => request("/profil"), { status: 200, bodyIncludes: 'href="/pomoc"' }],
   [
     "profil hides koordynator link from resident",
     () => request("/profil"),

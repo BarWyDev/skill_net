@@ -8,7 +8,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(45);
+select plan(46);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures (as postgres: bypasses RLS, triggers still apply)
@@ -42,12 +42,12 @@ select is(
 -- A: a GoTrue-shaped email sign-up with the current version.
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values (
   'aaaaaaaa-0000-0000-0000-000000000001', 'a@test.local',
-  '{"provider":"email","providers":["email"]}', '{"consent_version":"2026-11-29"}'
+  '{"provider":"email","providers":["email"]}', '{"consent_version":"2026-11-30"}'
 );
 
 select results_eq(
   $$ select version, source from public.consent_events where user_id = 'aaaaaaaa-0000-0000-0000-000000000001' $$,
-  $$ values ('2026-11-29'::text, 'signup'::text) $$,
+  $$ values ('2026-11-30'::text, 'signup'::text) $$,
   'signup_records: an email sign-up with a published version writes one signup row'
 );
 
@@ -101,7 +101,7 @@ select is(
 -- Another consenting user, so A has someone else's row to not see.
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values (
   'aaaaaaaa-0000-0000-0000-000000000004', 'd@test.local',
-  '{"provider":"email","providers":["email"]}', '{"consent_version":"2026-11-29"}'
+  '{"provider":"email","providers":["email"]}', '{"consent_version":"2026-11-30"}'
 );
 
 set local role authenticated;
@@ -139,7 +139,7 @@ select throws_ok(
 );
 select is(
   public.my_latest_consent_version(),
-  '2026-11-29',
+  '2026-11-30',
   'latest_version: A''s latest consent is the sign-up version'
 );
 
@@ -391,17 +391,16 @@ select is(
   'retired_creates_nothing: a refused retired-version sign-up leaves no account'
 );
 
--- 2026-11-30 is published by the help-requests migration ahead of the code that will send it; the
--- app still sends 2026-11-29.
+-- The app sends 2026-11-30, which the help-requests migration published; 2026-10-21 and 2026-11-29
+-- are previous versions, still accepted until a later migration retires them.
 select is(
   (select array_agg(version order by version) from public.consent_versions
    where retired_at is null and version in ('2026-10-21', '2026-11-29', '2026-11-30')),
   array['2026-10-21', '2026-11-29', '2026-11-30']::text[],
-  'published: three versions are accepted: the previous one, the one the app sends and the next one'
+  'published: three versions are accepted: two previous ones and the one the app sends'
 );
 
--- Publishing a new version never retires the previous one: both are accepted until step 3. The
--- same holds for 2026-10-21 beside 2026-11-29, which the content-reports migration published.
+-- Publishing a new version never retires the previous ones: they are accepted until step 3.
 insert into public.consent_versions (version) values ('2099-02-01');
 
 select lives_ok(
@@ -410,6 +409,13 @@ select lives_ok(
        '{"provider":"email","providers":["email"]}', '{"consent_version":"2026-10-21"}'
      ) $$,
   'signup_previous_version: the previous version is accepted until it is retired'
+);
+select lives_ok(
+  $$ insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values (
+       'aaaaaaaa-0000-0000-0000-000000000013', 'prev2@test.local',
+       '{"provider":"email","providers":["email"]}', '{"consent_version":"2026-11-29"}'
+     ) $$,
+  'signup_previous_reports_version: the content-reports version is accepted until it is retired'
 );
 select lives_ok(
   $$ insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values (

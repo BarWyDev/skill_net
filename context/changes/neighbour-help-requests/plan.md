@@ -655,41 +655,41 @@ The notice describes requests and offers, the app starts sending the consent ver
 
 #### Automated
 
-- [x] 4.1 Unit tests pass, including the catalogues: `npm run test:unit`
-- [x] 4.2 Type checking passes: `npx astro check`
-- [x] 4.3 Linting passes: `npm run lint`
-- [x] 4.4 The build passes: `npm run build`
-- [x] 4.5 Database suites still pass: `npm run test:db`
-- [x] 4.6 Smoke passes against the preview: `npm run smoke`
+- [x] 4.1 Unit tests pass, including the catalogues: `npm run test:unit` — a0ac2a9
+- [x] 4.2 Type checking passes: `npx astro check` — a0ac2a9
+- [x] 4.3 Linting passes: `npm run lint` — a0ac2a9
+- [x] 4.4 The build passes: `npm run build` — a0ac2a9
+- [x] 4.5 Database suites still pass: `npm run test:db` — a0ac2a9
+- [x] 4.6 Smoke passes against the preview: `npm run smoke` — a0ac2a9
 
 #### Manual
 
-- [x] 4.7 The request is listed for the neighbour with the skill and not for the one without; the one without sees the hint to add skills
-- [x] 4.8 The person asking sees the note, the level or its absence, and the age band, and nothing else about the neighbour
-- [x] 4.9 After acceptance the helper reads the details with the day they end; a resignation and a taken-back acceptance each show on the other side
-- [x] 4.10 A second accepted helper reads the same details
-- [x] 4.11 A closed request leaves the neighbours' list at once and the accepted helper still reads the details
-- [x] 4.12 Three neighbours report a request: it leaves a fourth neighbour's list, and the person asking sees the pending state with the reasons and no note
-- [x] 4.13 The person asking reports an offer: it leaves the list, and `operator_list_content_reports()` shows it with the note
-- [x] 4.14 After `operator_hide_content` on the request the accepted helper loses the details; on an offer the helper sees it removed with the reason
-- [x] 4.15 The course report form on `/kursy` works as before
-- [x] 4.16 The page, the forms and every state read correctly in English and Ukrainian, at phone width and at computer width
+- [x] 4.7 The request is listed for the neighbour with the skill and not for the one without; the one without sees the hint to add skills — a0ac2a9
+- [x] 4.8 The person asking sees the note, the level or its absence, and the age band, and nothing else about the neighbour — a0ac2a9
+- [x] 4.9 After acceptance the helper reads the details with the day they end; a resignation and a taken-back acceptance each show on the other side — a0ac2a9
+- [x] 4.10 A second accepted helper reads the same details — a0ac2a9
+- [x] 4.11 A closed request leaves the neighbours' list at once and the accepted helper still reads the details — a0ac2a9
+- [x] 4.12 Three neighbours report a request: it leaves a fourth neighbour's list, and the person asking sees the pending state with the reasons and no note — a0ac2a9
+- [x] 4.13 The person asking reports an offer: it leaves the list, and `operator_list_content_reports()` shows it with the note — a0ac2a9
+- [x] 4.14 After `operator_hide_content` on the request the accepted helper loses the details; on an offer the helper sees it removed with the reason — a0ac2a9
+- [x] 4.15 The course report form on `/kursy` works as before — a0ac2a9
+- [x] 4.16 The page, the forms and every state read correctly in English and Ukrainian, at phone width and at computer width — a0ac2a9
 
 ### Phase 5: Privacy notice, consent version and navigation
 
 #### Automated
 
-- [ ] 5.1 Unit tests pass, including the pinned hashes for the new version: `npm run test:unit`
-- [ ] 5.2 Type checking passes: `npx astro check`
-- [ ] 5.3 Linting passes: `npm run lint`
-- [ ] 5.4 The build passes: `npm run build`
-- [ ] 5.5 Database suites pass: `npm run test:db`
-- [ ] 5.6 Smoke passes against the preview, including the header link and the privacy notice check: `npm run smoke`
-- [ ] 5.7 The course-material guard passes: `scripts/check-no-course-material.sh`
+- [x] 5.1 Unit tests pass, including the pinned hashes for the new version: `npm run test:unit`
+- [x] 5.2 Type checking passes: `npx astro check`
+- [x] 5.3 Linting passes: `npm run lint`
+- [x] 5.4 The build passes: `npm run build`
+- [x] 5.5 Database suites pass: `npm run test:db`
+- [x] 5.6 Smoke passes against the preview, including the header link and the privacy notice check: `npm run smoke`
+- [x] 5.7 The course-material guard passes: `scripts/check-no-course-material.sh`
 
 #### Manual
 
-- [ ] 5.8 The owner has read the new Polish paragraphs of `/prywatnosc` and accepts them
+- [x] 5.8 The owner has read the new Polish paragraphs of `/prywatnosc` and accepts them
 - [ ] 5.9 `/prywatnosc` shows the new version date, and the translations show the Polish original below
 - [ ] 5.10 The header fits at phone width in Polish, English and Ukrainian, signed in and signed out
 - [ ] 5.11 On staging, an existing test account is sent to `/zgoda` once after the merge; a new Admin API account carries the new `consent_version`
