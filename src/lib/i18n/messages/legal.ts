@@ -45,6 +45,7 @@ export const pl = {
         "dni i godziny, w których możesz pomóc, oraz ewentualną przerwę w dostępności;",
         "numer telefonu, jeśli zdecydujesz się go podać (nie jest wymagany).",
         "kursy sąsiedzkie, jeśli z nich korzystasz: kursy, które prowadzisz (umiejętność, tytuł, opis, czas trwania, liczba miejsc i szczegóły spotkania), oraz kursy, na które się zapisujesz, z czasem zapisu i wypisania.",
+        "zgłoszenia, które wysyłasz: zgłoszony kurs, powód z listy, opcjonalną notatkę, czas zgłoszenia oraz kopię tytułu i opisu kursu z tej chwili, a jeśli masz zapis na ten kurs, także kopię szczegółów spotkania.",
       ],
     },
     purpose: {
@@ -53,12 +54,15 @@ export const pl = {
         "koordynacja pomocy w sytuacjach kryzysowych: koordynator rady może uruchomić kryzys i zobaczyć listę osób z pasującymi umiejętnościami w okolicy;",
         "pomoc sąsiedzka na co dzień;",
         "publiczna mapa umiejętności, która pokazuje wyłącznie przedziały liczby osób w kwadratach 2 × 2 km, nigdy pojedyncze osoby;",
-        "kursy sąsiedzkie: bezpłatne kursy, które mieszkańcy prowadzą dla sąsiadów z okolicy.",
+        "kursy sąsiedzkie: bezpłatne kursy, które mieszkańcy prowadzą dla sąsiadów z okolicy;",
+        "zgłoszenia treści, które łamią zasady społeczności; zgłoszenia czyta operator serwisu.",
       ],
       phone:
         "Twój numer telefonu widzisz tylko Ty. Koordynator może go zobaczyć wyłącznie w trakcie aktywnego kryzysu, po podaniu powodu; każde takie odsłonięcie jest zapisywane, a ich listę widzisz w zakładce „Mój profil”. Gdy na alert kryzysowy odpowiesz „TAK”, koordynator zobaczy Twój numer, aby się z Tobą skontaktować w tym kryzysie.",
       courses:
         "Kurs, który prowadzisz, widzą zalogowani mieszkańcy z Twojego kwadratu 2 × 2 km i ośmiu kwadratów wokół niego: umiejętność, tytuł, opis, czas trwania, liczbę wolnych miejsc i kwadrat na mapie. Nigdy nie widzą Twojego imienia, adresu e-mail, telefonu, dokładnej lokalizacji ani poziomu umiejętności. Kurs pokazujemy tylko w kwadracie, który jest widoczny na publicznej mapie, czyli tam, gdzie mieszka co najmniej 5 osób. Kurs pokazuje jednak, że w tym kwadracie ktoś ma daną umiejętność, nawet jeśli mapa dla jej kategorii tego kwadratu nie pokazuje. Szczegóły spotkania widzą tylko osoby zapisane na kurs. Ty widzisz, ile osób się zapisało, ale nie kto. Organizator nie wie, kim są osoby zapisane.",
+      reports:
+        "Zgłoszenie czyta tylko operator serwisu. Organizator kursu nigdy nie dowiaduje się, kto go zgłosił, i nie widzi notatki. Widzi tylko, że kurs jest ukryty, oraz powód z listy. Kurs zgłoszony przez trzy osoby ukrywamy do czasu decyzji operatora. Gdy ktoś zgłosi Twój kurs, kopia jego tekstów zostaje w zgłoszeniu, nawet jeśli zmienisz albo usuniesz kurs.",
     },
     optOut: {
       heading: "Co możesz wyłączyć",
@@ -89,9 +93,11 @@ export const pl = {
     },
     retention: {
       heading: "Jak długo przechowujemy dane",
-      body: "Do czasu usunięcia konta. Konto możesz usunąć w każdej chwili w zakładce „Mój profil”. Usunięcie jest natychmiastowe: kasujemy adres e-mail, lokalizację, umiejętności, dostępność, numer telefonu, prowadzone kursy i zapisy na kursy.",
+      body: "Do czasu usunięcia konta. Konto możesz usunąć w każdej chwili w zakładce „Mój profil”. Usunięcie jest natychmiastowe: kasujemy adres e-mail, lokalizację, umiejętności, dostępność, numer telefonu, prowadzone kursy, zapisy na kursy, wysłane przez Ciebie zgłoszenia i zgłoszenia dotyczące Twoich kursów.",
+      reports:
+        "Zgłoszenie kasujemy 90 dni po decyzji operatora, a wcześniej, gdy konto usunie osoba, która je wysłała, albo organizator zgłoszonego kursu.",
       audit:
-        "Zostają zapisy kontrolne. Zawierają identyfikator konta, ale nie e-mail ani dane profilu: kiedy wyrażono zgodę, kto prowadził kryzys i czyje numery odsłonił koordynator. Przy odsłonięciu zapisujemy też czas, kryzys z jego obszarem (okolicę kodu pocztowego) i powód podany przez koordynatora. Powód to tekst wpisany przez koordynatora, więc może zawierać dodatkowe informacje. Po usunięciu konta identyfikator nie wskazuje już nikogo w systemie. Okres przechowywania zapisów kontrolnych ustalimy przed uruchomieniem pilotażu.",
+        "Zostają zapisy kontrolne. Zawierają identyfikator konta, ale nie e-mail ani dane profilu: kiedy wyrażono zgodę, kto prowadził kryzys i czyje numery odsłonił koordynator. Przy odsłonięciu zapisujemy też czas, kryzys z jego obszarem (okolicę kodu pocztowego) i powód podany przez koordynatora. Powód to tekst wpisany przez koordynatora, więc może zawierać dodatkowe informacje. Po usunięciu konta identyfikator nie wskazuje już nikogo w systemie. Zostają też decyzje operatora o zgłoszonych treściach: identyfikator treści, powód, czas i notatka operatora, bez identyfikatora osoby zgłaszającej i organizatora. Okres przechowywania zapisów kontrolnych ustalimy przed uruchomieniem pilotażu.",
     },
     rights: {
       heading: "Twoje prawa",
@@ -142,6 +148,7 @@ export const en: LegalMessages = {
         "the days and hours when you can help, and any pause in your availability;",
         "your phone number, if you choose to give it (it is not required).",
         "neighbourhood courses, if you use them: the courses you run (skill, title, description, duration, number of places and meeting details), and the courses you sign up for, with the time of signing up and withdrawing.",
+        "the reports you send: the reported course, the reason from the list, the optional note, the time of the report and a copy of the course’s title and description at that moment, and, if you are signed up for the course, a copy of the meeting details.",
       ],
     },
     purpose: {
@@ -150,12 +157,15 @@ export const en: LegalMessages = {
         "coordinating help in crisis situations: the council coordinator can activate a crisis and see a list of people nearby with matching skills;",
         "everyday neighbourly help;",
         "the public skills map, which shows only ranges of the number of people in 2 × 2 km squares, never individual people;",
-        "neighbourhood courses: free courses that residents run for neighbours in their area.",
+        "neighbourhood courses: free courses that residents run for neighbours in their area;",
+        "reports of content that breaks the community rules; the site operator reads the reports.",
       ],
       phone:
         "Only you see your phone number. The coordinator can see it only during an active crisis, after giving a reason; every such reveal is recorded, and you see the list in the “My profile” tab. When you answer “TAK” (yes) to a crisis alert, the coordinator will see your number in order to contact you in that crisis.",
       courses:
         "A course you run is seen by signed-in residents of your 2 × 2 km square and the eight squares around it: the skill, title, description, duration, number of free places and the square on the map. They never see your name, email address, phone number, exact location or skill level. We show a course only in a square that is visible on the public map, that is, where at least 5 people live. A course does show, however, that someone in that square has the skill, even if the map for its category does not show that square. Only people signed up for the course see the meeting details. You see how many people signed up, but not who. The organiser does not know who the people signed up are.",
+      reports:
+        "Only the site operator reads a report. The organiser of the course never learns who reported it and does not see the note. They see only that the course is hidden, and the reason from the list. We hide a course reported by three people until the operator decides. When someone reports your course, a copy of its texts stays in the report even if you change or delete the course.",
     },
     optOut: {
       heading: "What you can switch off",
@@ -186,9 +196,11 @@ export const en: LegalMessages = {
     },
     retention: {
       heading: "How long we keep data",
-      body: "Until the account is deleted. You can delete your account at any time in the “My profile” tab. Deletion is immediate: we erase the email address, location, skills, availability, phone number, the courses you run and your course sign-ups.",
+      body: "Until the account is deleted. You can delete your account at any time in the “My profile” tab. Deletion is immediate: we erase the email address, location, skills, availability, phone number, the courses you run, your course sign-ups, the reports you sent and the reports about your courses.",
+      reports:
+        "We erase a report 90 days after the operator’s decision, and earlier when the person who sent it or the organiser of the reported course deletes their account.",
       audit:
-        "Audit records remain. They contain the account identifier, but not the email or profile data: when consent was given, who ran a crisis and whose numbers the coordinator revealed. For a reveal we also record the time, the crisis with its area (the surroundings of a postcode) and the reason given by the coordinator. The reason is text typed by the coordinator, so it may contain additional information. Once the account is deleted, the identifier no longer points to anyone in the system. We will set the retention period for audit records before the pilot starts.",
+        "Audit records remain. They contain the account identifier, but not the email or profile data: when consent was given, who ran a crisis and whose numbers the coordinator revealed. For a reveal we also record the time, the crisis with its area (the surroundings of a postcode) and the reason given by the coordinator. The reason is text typed by the coordinator, so it may contain additional information. Once the account is deleted, the identifier no longer points to anyone in the system. The operator’s decisions on reported content also remain: the identifier of the content, the reason, the time and the operator’s note, with no identifier of the person who reported or of the organiser. We will set the retention period for audit records before the pilot starts.",
     },
     rights: {
       heading: "Your rights",
@@ -237,6 +249,7 @@ export const uk: LegalMessages = {
         "дні й години, коли ви можете допомогти, та можливу перерву в доступності;",
         "номер телефону, якщо ви вирішите його вказати (він не обов’язковий).",
         "сусідські курси, якщо ви ними користуєтеся: курси, які ви проводите (уміння, назва, опис, тривалість, кількість місць і деталі зустрічі), та курси, на які ви записуєтеся, з часом запису й виписування.",
+        "скарги, які ви надсилаєте: курс, на який ви поскаржилися, причину зі списку, необов’язкову примітку, час скарги та копію назви й опису курсу на цей момент, а якщо ви записані на цей курс, також копію деталей зустрічі.",
       ],
     },
     purpose: {
@@ -245,12 +258,15 @@ export const uk: LegalMessages = {
         "координація допомоги в кризових ситуаціях: координатор ради може оголосити кризу й побачити список людей поблизу з відповідними вміннями;",
         "повсякденна сусідська допомога;",
         "публічна мапа вмінь, яка показує лише діапазони кількості людей у квадратах 2 × 2 км і ніколи — окремих людей;",
-        "сусідські курси: безплатні курси, які мешканці проводять для сусідів зі своєї околиці.",
+        "сусідські курси: безплатні курси, які мешканці проводять для сусідів зі своєї околиці;",
+        "скарги на зміст, який порушує правила спільноти; скарги читає оператор сервісу.",
       ],
       phone:
         "Ваш номер телефону бачите лише ви. Координатор може побачити його тільки під час активної кризи, вказавши причину; кожне таке відкриття записується, а їхній список ви бачите у вкладці «Мій профіль». Коли на кризове сповіщення ви відповісте «TAK» (так), координатор побачить ваш номер, щоб зв’язатися з вами в цій кризі.",
       courses:
         "Курс, який ви проводите, бачать зареєстровані мешканці вашого квадрата 2 × 2 км і восьми квадратів довкола нього: уміння, назву, опис, тривалість, кількість вільних місць і квадрат на мапі. Вони ніколи не бачать вашого імені, електронної адреси, телефону, точного місця розташування чи рівня вміння. Курс ми показуємо лише у квадраті, який видно на публічній мапі, тобто там, де мешкає щонайменше 5 людей. Проте курс показує, що в цьому квадраті хтось має це вміння, навіть якщо мапа для його категорії цього квадрата не показує. Деталі зустрічі бачать лише люди, записані на курс. Ви бачите, скільки людей записалося, але не хто. Організатор не знає, хто саме записався.",
+      reports:
+        "Скаргу читає лише оператор сервісу. Організатор курсу ніколи не дізнається, хто на нього поскаржився, і не бачить примітки. Він бачить лише те, що курс приховано, і причину зі списку. Курс, на який поскаржилися троє людей, ми приховуємо до рішення оператора. Коли хтось поскаржиться на ваш курс, копія його текстів залишається у скарзі, навіть якщо ви зміните або видалите курс.",
     },
     optOut: {
       heading: "Що можна вимкнути",
@@ -281,9 +297,11 @@ export const uk: LegalMessages = {
     },
     retention: {
       heading: "Як довго ми зберігаємо дані",
-      body: "До видалення акаунта. Акаунт можна видалити будь-коли у вкладці «Мій профіль». Видалення відбувається негайно: ми стираємо електронну адресу, місце розташування, уміння, доступність, номер телефону, курси, які ви проводите, і записи на курси.",
+      body: "До видалення акаунта. Акаунт можна видалити будь-коли у вкладці «Мій профіль». Видалення відбувається негайно: ми стираємо електронну адресу, місце розташування, уміння, доступність, номер телефону, курси, які ви проводите, записи на курси, надіслані вами скарги та скарги на ваші курси.",
+      reports:
+        "Скаргу ми стираємо через 90 днів після рішення оператора, а раніше — коли акаунт видалить людина, яка її надіслала, або організатор курсу, на який поскаржилися.",
       audit:
-        "Залишаються контрольні записи. Вони містять ідентифікатор акаунта, але не електронну адресу чи дані профілю: коли надано згоду, хто вів кризу і чиї номери відкрив координатор. Під час відкриття ми також записуємо час, кризу з її територією (околицю поштового індексу) і причину, яку вказав координатор. Причина — це текст, який ввів координатор, тому вона може містити додаткову інформацію. Після видалення акаунта ідентифікатор уже ні на кого в системі не вказує. Термін зберігання контрольних записів ми визначимо перед початком пілотного проєкту.",
+        "Залишаються контрольні записи. Вони містять ідентифікатор акаунта, але не електронну адресу чи дані профілю: коли надано згоду, хто вів кризу і чиї номери відкрив координатор. Під час відкриття ми також записуємо час, кризу з її територією (околицю поштового індексу) і причину, яку вказав координатор. Причина — це текст, який ввів координатор, тому вона може містити додаткову інформацію. Після видалення акаунта ідентифікатор уже ні на кого в системі не вказує. Залишаються також рішення оператора щодо змісту, на який поскаржилися: ідентифікатор змісту, причина, час і примітка оператора, без ідентифікатора людини, яка поскаржилася, та організатора. Термін зберігання контрольних записів ми визначимо перед початком пілотного проєкту.",
     },
     rights: {
       heading: "Ваші права",

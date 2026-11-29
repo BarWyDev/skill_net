@@ -168,6 +168,44 @@ select public.revoke_coordinator('jan@example.com', 'operator: pilot ended');
 - History: `select e.*, u.email from public.coordinator_role_events e left join auth.users u on u.id = e.user_id order by e.occurred_at;`
 - On production, a grant or revoke is a production data change. Only the operator does it.
 
+## Content reports
+
+Residents report a neighbour course from `/kursy`; a course reported by three residents is hidden until the operator decides. The operator (the product owner) reads and decides reports in the Supabase SQL editor (local Studio at http://localhost:54323, or the hosted dashboard). The app has no operator screen, and no client can call these functions. The rules residents are held to are at `/zasady`.
+
+What waits for a decision:
+
+```sql
+-- Every stored report, undecided first.
+select * from public.operator_list_content_reports();
+-- Every course that is hidden now, by reports or by the operator.
+select * from public.operator_list_moderated_courses();
+```
+
+- In the first list, `item_snapshot` is the text the reporter saw and `current_*` is the text now; `changed_since_report` says they may differ. `item_state` is `visible`, `reports_pending` (three reports hid it), `operator_hidden` or `deleted`.
+- In the second list, `edited_since_hidden` means the organiser changed the text after the course was hidden: read it again and decide. A course can be listed with `undecided_reports` at 0, when its reporters deleted their accounts; it still waits for a decision.
+- `reporter_id` and `subject_id` are account identifiers. They are there to spot a campaign (the same accounts again and again), not to act on a person: a decision is always about an item.
+
+Decide with the `item_id` from either list. One call decides every undecided report of the item:
+
+```sql
+-- The course breaks the rules: hide it for everyone. The reason is one of
+-- paid_or_advert, personal_data, offensive, unsafe, misleading, other; the organiser sees it.
+select public.operator_hide_content('course', '<item_id>', 'paid_or_advert', 'operator: priced service in the description');
+
+-- The course is fine, or the organiser corrected it: show it again.
+select public.operator_restore_content('course', '<item_id>', 'operator: reports unfounded');
+```
+
+- The note is required. Say who is acting and why, and keep personal data out of it: the note stays in the history for good, and nobody but the operator sees it.
+- Hiding works with no report at all. Hiding a course that is already hidden replaces the reason.
+- After a hide the organiser sees the reason and can edit or delete the course; people signed up lose the meeting details. An edit never shows the course again by itself: only a restore does.
+- A restored course cannot be hidden by reports again until its organiser changes its text. Restoring a visible course that has one or two reports dismisses them and protects it the same way.
+- Each call returns what happened, and raises the same word as a notice: `hidden` or `restored`; `item_deleted` when the course no longer exists (its reports are decided and the decision is recorded all the same); `nothing_to_decide` when there was nothing hidden and no undecided report (nothing is written).
+- Errors: `report_kind_invalid` (the kind is not `course`), `report_reason_invalid`, `item_required`, `note_required`.
+- **Never** `update` or `delete` rows of `public.content_reports`, or the moderation columns of `public.courses` (`reports_hidden_at`, `reports_cleared_at`, `operator_hidden_at`, `operator_hidden_reason`, `content_changed_at`), by hand. That bypasses the append-only history in `public.content_moderation_events`. A report is erased by itself 90 days after its decision.
+- History: `select * from public.content_moderation_events order by occurred_at;` It holds no account identifier.
+- On production, a decision is a production data change. Only the operator makes it, and never between a migration push and the end of the deploy that follows it: code older than this feature cannot read the two hidden states, and the organiser's `/kursy` would fail to load. For the same reason, restore every course listed by `operator_list_moderated_courses()` before rolling the Worker back to a version from before this feature.
+
 ## Local crisis-mode demo
 
 `supabase/seed.sql` loads about 500 synthetic residents around Kraków (within about 15 km of 31-001) on every `npx supabase db reset`. The data is the same on every reset. It is **local only**: `supabase db push` never runs seeds, so production never gets it. The synthetic accounts use `@seed.skillnet.test` emails and have no password, so nobody can sign in as them.

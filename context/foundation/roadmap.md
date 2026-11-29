@@ -423,8 +423,8 @@ Each of these can be planned inside its consuming slice, so none of them needed 
 - **Parallel with:** S-07, S-08, S-21, S-22
 - **Blockers:** —
 - **Unknowns:**
-  - Where does the operator read and decide reports: in Supabase Studio, as with the coordinator role, or on an operator page in the app? — Owner: user. Block: no; Studio is the default and needs no new role.
-  - How many distinct reports hide an item before the operator has looked? — Owner: user. Block: no; three is the default.
+  - ~~Where does the operator read and decide reports: in Supabase Studio, as with the coordinator role, or on an operator page in the app? — Owner: user. Block: no; Studio is the default and needs no new role.~~ Resolved 2026-11-28: in the Supabase SQL editor, through functions no client can call; no operator role or page.
+  - ~~How many distinct reports hide an item before the operator has looked? — Owner: user. Block: no; three is the default.~~ Resolved 2026-11-28: three distinct residents with undecided reports.
   - Who reads the reports once the pilot runs, and how fast? — Owner: user. Block: no for planning; see Open Roadmap Question 16.
 - **Risk:** Sequenced before help requests because a request is the first content written by a person who may be vulnerable, and it must not ship without a way to flag abuse. A report is itself personal data (who reported what), so the privacy notice changes and a new consent version follows (Open Roadmap Question 15). Reports can also be used to silence a neighbour, so each resident's reports are limited and a hidden item is restored by the operator, never deleted automatically.
 - **Status:** in-progress

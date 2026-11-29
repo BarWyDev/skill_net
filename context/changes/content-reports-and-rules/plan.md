@@ -542,18 +542,18 @@ The notice describes reports, the app starts sending the consent version publish
 
 #### Automated
 
-- [ ] 4.1 Unit tests pass, including the pinned hashes for the new version: `npm run test:unit`
-- [ ] 4.2 Type checking passes: `npx astro check`
-- [ ] 4.3 Linting passes: `npm run lint`
-- [ ] 4.4 The build passes: `npm run build`
-- [ ] 4.5 Database suites pass: `npm run test:db`
-- [ ] 4.6 Smoke passes against the preview, including the privacy notice check: `npm run smoke`
-- [ ] 4.7 The course-material guard passes: `scripts/check-no-course-material.sh`
+- [x] 4.1 Unit tests pass, including the pinned hashes for the new version: `npm run test:unit`
+- [x] 4.2 Type checking passes: `npx astro check`
+- [x] 4.3 Linting passes: `npm run lint`
+- [x] 4.4 The build passes: `npm run build`
+- [x] 4.5 Database suites pass: `npm run test:db`
+- [x] 4.6 Smoke passes against the preview, including the privacy notice check: `npm run smoke`
+- [x] 4.7 The course-material guard passes: `scripts/check-no-course-material.sh`
 
 #### Manual
 
-- [ ] 4.8 The owner has read the new Polish paragraphs of `/prywatnosc` and accepts them
-- [ ] 4.9 `/prywatnosc` shows the new version date, and the translations show the Polish original below
+- [x] 4.8 The owner has read the new Polish paragraphs of `/prywatnosc` and accepts them
+- [x] 4.9 `/prywatnosc` shows the new version date, and the translations show the Polish original below
 - [ ] 4.10 On staging, an existing test account is sent to `/zgoda` once after the merge; a new Admin API account carries the new `consent_version`
 - [ ] 4.11 Staging walk: three residents report one course; it disappears for a fourth neighbour; the organiser sees why; the operator restores it by following the README only
 - [ ] 4.12 Staging walk: the operator hides a course; the organiser corrects it; the operator sees it as corrected and restores it
