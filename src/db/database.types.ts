@@ -1482,6 +1482,21 @@ export type Database = {
           subject_id: string
         }[]
       }
+      operator_list_moderated_content: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          description: string
+          details: string
+          edited_since_hidden: boolean
+          hidden_at: string
+          item_id: string
+          kind: string
+          operator_reason: string
+          state: string
+          title: string
+          undecided_reports: number
+        }[]
+      }
       operator_list_moderated_courses: {
         Args: Record<PropertyKey, never>
         Returns: {

@@ -217,7 +217,7 @@ select throws_ok(
 
 select pg_temp.as_user('P1');
 select throws_ok(
-  $$ select public.report_content('help_request', pg_temp.cid('c1'), 'offensive', null) $$,
+  $$ select public.report_content('person', pg_temp.cid('c1'), 'offensive', null) $$,
   'P0001', 'report_kind_invalid', 'validation: unknown kind'
 );
 select throws_ok(

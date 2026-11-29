@@ -600,35 +600,35 @@ The notice describes requests and offers, the app starts sending the consent ver
 
 #### Automated
 
-- [x] 1.1 The migration applies on a clean database: `npx supabase db reset` (or the scratch copy)
-- [x] 1.2 Database suites pass, including the new one and the unchanged course, reports and grants suites: `npm run test:db`
-- [x] 1.3 Types are current: `npm run db:types` plus the formatting command leaves no diff after the commit
-- [x] 1.4 Type checking passes with the app unchanged: `npx astro check`
-- [x] 1.5 Linting passes: `npm run lint`
-- [x] 1.6 Unit tests still pass: `npm run test:unit`
+- [x] 1.1 The migration applies on a clean database: `npx supabase db reset` (or the scratch copy) — d4b5bce
+- [x] 1.2 Database suites pass, including the new one and the unchanged course, reports and grants suites: `npm run test:db` — d4b5bce
+- [x] 1.3 Types are current: `npm run db:types` plus the formatting command leaves no diff after the commit — d4b5bce
+- [x] 1.4 Type checking passes with the app unchanged: `npx astro check` — d4b5bce
+- [x] 1.5 Linting passes: `npm run lint` — d4b5bce
+- [x] 1.6 Unit tests still pass: `npm run test:unit` — d4b5bce
 
 #### Manual
 
-- [x] 1.7 In local Studio, a request is returned by `get_nearby_help_requests` for the resident who holds the skill and not for the other
-- [x] 1.8 An offer, an acceptance and a resignation made from SQL show the expected `state` and `details` on both sides
-- [x] 1.9 The migration is pushed to staging after a dry run that shows only this migration
+- [x] 1.7 In local Studio, a request is returned by `get_nearby_help_requests` for the resident who holds the skill and not for the other — d4b5bce
+- [x] 1.8 An offer, an acceptance and a resignation made from SQL show the expected `state` and `details` on both sides — d4b5bce
+- [x] 1.9 The migration is pushed to staging after a dry run that shows only this migration — d4b5bce
 
 ### Phase 2: Database: reports on requests and offers
 
 #### Automated
 
-- [ ] 2.1 Both migrations apply on a clean database: `npx supabase db reset` (or the scratch copy)
-- [ ] 2.2 Database suites pass, including `help_reports_test.sql` and the corrected `content_reports_test.sql`: `npm run test:db`
-- [ ] 2.3 Unit tests pass, including the reason lists of all three migrations: `npm run test:unit`
-- [ ] 2.4 Types are current and formatted
-- [ ] 2.5 Type checking passes: `npx astro check`
-- [ ] 2.6 Linting passes: `npm run lint`
+- [x] 2.1 Both migrations apply on a clean database: `npx supabase db reset` (or the scratch copy)
+- [x] 2.2 Database suites pass, including `help_reports_test.sql` and the corrected `content_reports_test.sql`: `npm run test:db`
+- [x] 2.3 Unit tests pass, including the reason lists of all three migrations: `npm run test:unit`
+- [x] 2.4 Types are current and formatted
+- [x] 2.5 Type checking passes: `npx astro check`
+- [x] 2.6 Linting passes: `npm run lint`
 
 #### Manual
 
-- [ ] 2.7 In local Studio, a report on a request and one on an offer appear in `operator_list_content_reports()` with the snapshot
-- [ ] 2.8 `operator_hide_content` and `operator_restore_content` on an offer behave as described and each appends one event
-- [ ] 2.9 The migration is pushed to staging after a dry run that shows only this migration
+- [x] 2.7 In local Studio, a report on a request and one on an offer appear in `operator_list_content_reports()` with the snapshot
+- [x] 2.8 `operator_hide_content` and `operator_restore_content` on an offer behave as described and each appends one event
+- [x] 2.9 The migration is pushed to staging after a dry run that shows only this migration
 
 ### Phase 3: The person asking
 

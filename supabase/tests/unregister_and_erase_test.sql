@@ -1,13 +1,14 @@
 -- Unregister and erase guarantees: the access boundary, the recent-password re-auth window (with
--- nothing deleted on refusal), the full cascade of the caller's personal data (content reports and
--- help requests and offers on both sides included), the resident leaving an active crisis list, the audit ids surviving, other
+-- nothing deleted on refusal), the full cascade of the caller's personal data (content reports of
+-- every kind and help requests and offers on both sides included), the resident leaving an active
+-- crisis list, the audit ids surviving, other
 -- residents untouched, and a coordinator erasing themselves with their role.
 -- Run with `npm run test:db`. Everything is rolled back at the end.
 
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(31);
+select plan(33);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures (as postgres: bypasses RLS, triggers still apply)
@@ -73,9 +74,16 @@ insert into public.help_requests (id, requester_id, skill_slug, description, det
   ('bbbbbbbb-0000-0000-0000-000000000001', 'eeeeeeee-0000-0000-0000-000000000001', 'elektryk', 'Prośba mieszkańca, który się wyrejestruje', 'Klatka B, tel. 600 100 200', now() + interval '14 days'),
   ('bbbbbbbb-0000-0000-0000-000000000004', 'eeeeeeee-0000-0000-0000-000000000004', 'elektryk', 'Prośba innego mieszkańca', null, now() + interval '14 days');
 
-insert into public.help_offers (request_id, helper_id, note, accepted_at) values
-  ('bbbbbbbb-0000-0000-0000-000000000001', 'eeeeeeee-0000-0000-0000-000000000002', 'Oferta mieszkańca, który zostaje', now()),
-  ('bbbbbbbb-0000-0000-0000-000000000004', 'eeeeeeee-0000-0000-0000-000000000001', 'Oferta mieszkańca, który się wyrejestruje', null);
+insert into public.help_offers (id, request_id, helper_id, note, accepted_at) values
+  ('aaaaaaaa-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000001', 'eeeeeeee-0000-0000-0000-000000000002', 'Oferta mieszkańca, który zostaje', now()),
+  ('aaaaaaaa-0000-0000-0000-000000000004', 'bbbbbbbb-0000-0000-0000-000000000004', 'eeeeeeee-0000-0000-0000-000000000001', 'Oferta mieszkańca, który się wyrejestruje', null);
+
+-- Reports of the two help kinds. O reported R's request and R reported O's offer on it; both go
+-- with R, the first as its subject and the second as its reporter. P's report of Q's request stays.
+insert into public.content_reports (reporter_id, subject_id, kind, item_id, reason, item_snapshot) values
+  ('eeeeeeee-0000-0000-0000-000000000002', 'eeeeeeee-0000-0000-0000-000000000001', 'help_request', 'bbbbbbbb-0000-0000-0000-000000000001', 'unsafe', '{}'),
+  ('eeeeeeee-0000-0000-0000-000000000001', 'eeeeeeee-0000-0000-0000-000000000002', 'help_offer', 'aaaaaaaa-0000-0000-0000-000000000001', 'offensive', '{}'),
+  ('eeeeeeee-0000-0000-0000-000000000003', 'eeeeeeee-0000-0000-0000-000000000004', 'help_request', 'bbbbbbbb-0000-0000-0000-000000000004', 'misleading', '{}');
 
 create temp table crisis_ids (name text primary key, id uuid);
 grant select, insert on crisis_ids to authenticated;
@@ -238,14 +246,27 @@ select is(
   (select count(*) from public.content_reports
    where 'eeeeeeee-0000-0000-0000-000000000001' in (reporter_id, subject_id)),
   0::bigint,
-  'erase_cascade: the report R sent and the report about R''s course are gone'
+  'erase_cascade: the reports R sent and the reports about R''s course and request are gone'
+);
+select is(
+  (select count(*) from public.content_reports
+   where item_id in ('bbbbbbbb-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000001')),
+  0::bigint,
+  'erase_cascade: the report on R''s request and R''s report on an offer are gone at once'
 );
 select is(
   (select count(*) from public.content_reports
    where reporter_id = 'eeeeeeee-0000-0000-0000-000000000003'
-     and subject_id = 'eeeeeeee-0000-0000-0000-000000000004'),
+     and subject_id = 'eeeeeeee-0000-0000-0000-000000000004'
+     and kind = 'course'),
   1::bigint,
   'others_untouched: a report between two other residents remains'
+);
+select is(
+  (select count(*) from public.content_reports
+   where kind = 'help_request' and item_id = 'bbbbbbbb-0000-0000-0000-000000000004'),
+  1::bigint,
+  'others_untouched: so does a report on the request R had offered on'
 );
 select is(
   (select count(*) from public.help_requests where requester_id = 'eeeeeeee-0000-0000-0000-000000000001')
