@@ -8,7 +8,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(44);
+select plan(45);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures (as postgres: bypasses RLS, triggers still apply)
@@ -389,6 +389,15 @@ select is(
   (select count(*) from auth.users where id = 'aaaaaaaa-0000-0000-0000-000000000010'),
   0::bigint,
   'retired_creates_nothing: a refused retired-version sign-up leaves no account'
+);
+
+-- 2026-11-30 is published by the help-requests migration ahead of the code that will send it; the
+-- app still sends 2026-11-29.
+select is(
+  (select array_agg(version order by version) from public.consent_versions
+   where retired_at is null and version in ('2026-10-21', '2026-11-29', '2026-11-30')),
+  array['2026-10-21', '2026-11-29', '2026-11-30']::text[],
+  'published: three versions are accepted: the previous one, the one the app sends and the next one'
 );
 
 -- Publishing a new version never retires the previous one: both are accepted until step 3. The

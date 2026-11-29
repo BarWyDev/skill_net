@@ -600,18 +600,18 @@ The notice describes requests and offers, the app starts sending the consent ver
 
 #### Automated
 
-- [ ] 1.1 The migration applies on a clean database: `npx supabase db reset` (or the scratch copy)
-- [ ] 1.2 Database suites pass, including the new one and the unchanged course, reports and grants suites: `npm run test:db`
-- [ ] 1.3 Types are current: `npm run db:types` plus the formatting command leaves no diff after the commit
-- [ ] 1.4 Type checking passes with the app unchanged: `npx astro check`
-- [ ] 1.5 Linting passes: `npm run lint`
-- [ ] 1.6 Unit tests still pass: `npm run test:unit`
+- [x] 1.1 The migration applies on a clean database: `npx supabase db reset` (or the scratch copy)
+- [x] 1.2 Database suites pass, including the new one and the unchanged course, reports and grants suites: `npm run test:db`
+- [x] 1.3 Types are current: `npm run db:types` plus the formatting command leaves no diff after the commit
+- [x] 1.4 Type checking passes with the app unchanged: `npx astro check`
+- [x] 1.5 Linting passes: `npm run lint`
+- [x] 1.6 Unit tests still pass: `npm run test:unit`
 
 #### Manual
 
-- [ ] 1.7 In local Studio, a request is returned by `get_nearby_help_requests` for the resident who holds the skill and not for the other
-- [ ] 1.8 An offer, an acceptance and a resignation made from SQL show the expected `state` and `details` on both sides
-- [ ] 1.9 The migration is pushed to staging after a dry run that shows only this migration
+- [x] 1.7 In local Studio, a request is returned by `get_nearby_help_requests` for the resident who holds the skill and not for the other
+- [x] 1.8 An offer, an acceptance and a resignation made from SQL show the expected `state` and `details` on both sides
+- [x] 1.9 The migration is pushed to staging after a dry run that shows only this migration
 
 ### Phase 2: Database: reports on requests and offers
 

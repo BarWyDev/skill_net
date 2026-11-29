@@ -64,7 +64,7 @@ In a crisis, the most valuable local resource is people nearby with specific ski
 | S-21 | emails-in-chosen-language       | resident can receive SkillNet's emails in the language they chose                          | S-18                          | FR-021                | proposed    |
 | S-22 | everyday-help-skills            | resident can add everyday-help skills to their profile, and they count on the map          | S-01, S-11                    | FR-022                | in-progress |
 | S-23 | content-reports-and-rules       | resident can report a course that breaks the community rules; the operator can hide it     | S-17                          | FR-023                | done        |
-| S-24 | neighbour-help-requests         | resident can ask for help tied to a skill, and matching neighbours can offer it            | S-17, S-22, S-23              | FR-024                | planning    |
+| S-24 | neighbour-help-requests         | resident can ask for help tied to a skill, and matching neighbours can offer it            | S-17, S-22, S-23              | FR-024                | in-progress |
 | S-25 | help-request-notifications      | resident can get an email about a matching help request or a new offer of help             | S-21, S-24, Workers Paid plan | FR-025                | proposed    |
 | S-26 | help-confirmation-and-history   | person who asked can confirm the help; both people see it in a private history             | S-24                          | FR-026                | proposed    |
 | S-27 | remote-help                     | resident can mark a help request or a course as possible remotely                          | S-24                          | FR-027, FR-020        | proposed    |
@@ -443,7 +443,7 @@ Each of these can be planned inside its consuming slice, so none of them needed 
   - How do requests and offers interact with the resident's controls: pausing (S-13), turning off map contribution (S-12) and unregistering (S-14)? — Owner: planning. Block: no; the course rules are the default.
   - How many open requests may one resident have, and can a request be renewed after 14 days? — Owner: planning. Block: no; three open requests and one renewal are the defaults.
 - **Risk:** The largest slice of this stream, and the one that reverses a PRD non-goal, so the narrowing in FR-024 is the whole slice: no board of offers, no browsing without the skill, no chat. Two strangers meet with no identity shown on either side, so the hand-over of details must be a deliberate act of the person asking, per accepted offer, and the safety advice (S-23) must be on the page. The privacy notice changes (a new consent version; Open Roadmap Question 15). Without notifications (S-25) a neighbour sees a request only when they open the app, so the first feedback may look quieter than the feature deserves.
-- **Status:** planning
+- **Status:** in-progress
 
 ### S-25: Resident gets an email about a matching request
 

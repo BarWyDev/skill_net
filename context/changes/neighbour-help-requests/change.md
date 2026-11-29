@@ -1,7 +1,7 @@
 ---
 change_id: neighbour-help-requests
 title: "Help requests matched to skills; offers and hand-over of details"
-status: planned
+status: implementing
 created: 2026-11-29
 updated: 2026-11-29
 ---
@@ -28,3 +28,5 @@ Decided in planning, from the code: an offer has its own id and no account id re
 Follow-up outside this change: retiring consent versions `2026-10-21` and `2026-11-29` are contract migrations for later promotions.
 
 Planned in the worktree `skill_net-s24` on the branch `docs/neighbour-help-requests-plan` (from `master` 0db8703). Start the implementation branch from `master` once the plan is merged.
+
+Phase 1 (2026-11-29): the migration is `20261130120000_neighbour_help_requests.sql` and the consent version it publishes is `2026-11-30`. The plan asked for a version later than `2026-11-29` dated the day Phase 1 was written, and that day was 2026-11-29, so both take the next day. Phase 5 switches `CURRENT_CONSENT_VERSION` to `2026-11-30`.

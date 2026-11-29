@@ -1,13 +1,13 @@
 -- Unregister and erase guarantees: the access boundary, the recent-password re-auth window (with
--- nothing deleted on refusal), the full cascade of the caller's personal data (content reports on
--- both sides included), the resident leaving an active crisis list, the audit ids surviving, other
+-- nothing deleted on refusal), the full cascade of the caller's personal data (content reports and
+-- help requests and offers on both sides included), the resident leaving an active crisis list, the audit ids surviving, other
 -- residents untouched, and a coordinator erasing themselves with their role.
 -- Run with `npm run test:db`. Everything is rolled back at the end.
 
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(29);
+select plan(31);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures (as postgres: bypasses RLS, triggers still apply)
@@ -67,6 +67,15 @@ insert into public.content_reports (reporter_id, subject_id, kind, item_id, reas
   ('eeeeeeee-0000-0000-0000-000000000001', 'eeeeeeee-0000-0000-0000-000000000002', 'course', 'dddddddd-0000-0000-0000-000000000002', 'offensive', '{}'),
   ('eeeeeeee-0000-0000-0000-000000000002', 'eeeeeeee-0000-0000-0000-000000000001', 'course', 'dddddddd-0000-0000-0000-000000000001', 'unsafe', '{}'),
   ('eeeeeeee-0000-0000-0000-000000000003', 'eeeeeeee-0000-0000-0000-000000000004', 'course', 'dddddddd-0000-0000-0000-000000000004', 'misleading', '{}');
+
+-- Help requests (S-24). R holds a request with an offer from O, and an offer on Q's request.
+insert into public.help_requests (id, requester_id, skill_slug, description, details, expires_at) values
+  ('bbbbbbbb-0000-0000-0000-000000000001', 'eeeeeeee-0000-0000-0000-000000000001', 'elektryk', 'Prośba mieszkańca, który się wyrejestruje', 'Klatka B, tel. 600 100 200', now() + interval '14 days'),
+  ('bbbbbbbb-0000-0000-0000-000000000004', 'eeeeeeee-0000-0000-0000-000000000004', 'elektryk', 'Prośba innego mieszkańca', null, now() + interval '14 days');
+
+insert into public.help_offers (request_id, helper_id, note, accepted_at) values
+  ('bbbbbbbb-0000-0000-0000-000000000001', 'eeeeeeee-0000-0000-0000-000000000002', 'Oferta mieszkańca, który zostaje', now()),
+  ('bbbbbbbb-0000-0000-0000-000000000004', 'eeeeeeee-0000-0000-0000-000000000001', 'Oferta mieszkańca, który się wyrejestruje', null);
 
 create temp table crisis_ids (name text primary key, id uuid);
 grant select, insert on crisis_ids to authenticated;
@@ -237,6 +246,18 @@ select is(
      and subject_id = 'eeeeeeee-0000-0000-0000-000000000004'),
   1::bigint,
   'others_untouched: a report between two other residents remains'
+);
+select is(
+  (select count(*) from public.help_requests where requester_id = 'eeeeeeee-0000-0000-0000-000000000001')
+    + (select count(*) from public.help_offers where request_id = 'bbbbbbbb-0000-0000-0000-000000000001')
+    + (select count(*) from public.help_offers where helper_id = 'eeeeeeee-0000-0000-0000-000000000001'),
+  0::bigint,
+  'erase_cascade: R''s help request, O''s offer on it and R''s own offer are gone at once'
+);
+select is(
+  (select count(*) from public.help_requests where id = 'bbbbbbbb-0000-0000-0000-000000000004'),
+  1::bigint,
+  'others_untouched: the request R had offered on remains'
 );
 select is(
   (select count(*) from public.contact_reveal_subjects where user_id = 'eeeeeeee-0000-0000-0000-000000000001'),
