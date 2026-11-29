@@ -325,12 +325,12 @@ Expand only: one new column with a default, new rows, one replaced function with
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass
-- [ ] 2.2 Type check passes
-- [ ] 2.3 Linting passes
-- [ ] 2.4 Build passes
-- [ ] 2.5 Database tests still pass
-- [ ] 2.6 Smoke passes against the local preview
+- [x] 2.1 Unit tests pass
+- [x] 2.2 Type check passes
+- [x] 2.3 Linting passes
+- [x] 2.4 Build passes
+- [x] 2.5 Database tests still pass
+- [x] 2.6 Smoke passes against the local preview
 
 #### Manual
 

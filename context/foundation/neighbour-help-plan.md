@@ -20,7 +20,7 @@ The owner decided on 2026-11-28 to grow everyday help, in SkillNet's own shape:
 
 | From Commu                                      | In SkillNet                                                           | Slice |
 | ----------------------------------------------- | --------------------------------------------------------------------- | ----- |
-| About twenty everyday kinds of help             | A seventh taxonomy category, "Pomoc codzienna", with eight skills     | S-22  |
+| About twenty everyday kinds of help             | A seventh taxonomy category, "Pomoc codzienna", with nine skills      | S-22  |
 | Reporting misuse, moderation, safety advice     | Report button, operator decision, public rules page                   | S-23  |
 | Help requests on a map, expiring after 14 days  | Requests tied to one skill, shown to matching neighbours only         | S-24  |
 | Push notifications                              | Opt-in email, off by default, limited to one a day                    | S-25  |
@@ -77,12 +77,13 @@ On the app side the pattern is `src/lib/services/courses.ts`, the endpoints in `
 
 **The resident gets** a seventh category in the profile, "Pomoc codzienna", and can tick skills in it. The map can be filtered by it.
 
-Default list, to be confirmed by the owner (the slugs are permanent once shipped):
+The list, confirmed by the owner on 2026-11-28 (the slugs are permanent once shipped). Clearing snow and garden work are two skills, because a help request in S-24 goes to people with exactly one skill:
 
 | Slug                             | Polish name                    |
 | -------------------------------- | ------------------------------ |
 | `zakupy`                         | Zakupy i drobne sprawunki      |
-| `odsniezanie-i-ogrod`            | Odśnieżanie i prace w ogrodzie |
+| `odsniezanie`                    | Odśnieżanie                    |
+| `prace-w-ogrodzie`               | Prace w ogrodzie               |
 | `opieka-nad-zwierzeciem`         | Opieka nad zwierzęciem         |
 | `towarzystwo-i-rozmowa`          | Towarzystwo i rozmowa          |
 | `pomoc-przy-przeprowadzce`       | Pomoc przy przeprowadzce       |
@@ -90,8 +91,9 @@ Default list, to be confirmed by the owner (the slugs are permanent once shipped
 | `pomoc-z-telefonem-i-komputerem` | Pomoc z telefonem i komputerem |
 | `pomoc-w-sprawach-urzedowych`    | Pomoc w sprawach urzędowych    |
 
-- **Data:** one migration that inserts the category `codzienne` and the skills, all with `has_level = false`. No row in the crisis-type × skills matrix, so the crisis ranking and the coverage list do not change.
-- **App:** names in `src/lib/i18n/messages/taxonomy.ts` in three languages; `taxonomy.test.ts` already fails when the catalogue and the migration disagree. Check every place that lists categories: the profile form, the map filter, the course form and the coordinator's coverage view (the new category must not appear as a "gap" in a crisis).
+- **Data:** one migration that inserts the category `codzienne` and the skills, all with `has_level = false`. No row in the crisis-type × skills matrix, so the crisis ranking and the coverage list do not change. The category carries `used_in_crisis = false` (a new column on `skill_categories`, true for the six older ones), and `profile_is_matchable` ignores skills of such a category.
+- **Profile:** under an everyday skill the form shows no level and no "Używaj w kryzysie" field. A profile with a location and only everyday skills reads "Profil kompletny dla pomocy codziennej" and is not matchable in a crisis.
+- **App:** names in `src/lib/i18n/messages/taxonomy.ts` in three languages; `taxonomy.test.ts` reads only the migrations on its list, so S-22 adds its migration there; from then on it fails when the catalogue and the migrations disagree. Check every place that lists categories: the profile form, the map filter, the course form and the coordinator's coverage view (the new category must not appear as a "gap" in a crisis).
 - **Privacy:** no new kind of data, so no new consent version. The notice's list of categories is checked for wording that names six categories.
 - **Tests:** pgTAP for the seed, for the level rule and for an unchanged ranking with an everyday skill on a profile; the density snapshot test with the new category.
 - **Done when:** a resident on staging adds an everyday skill in each language, the map shows the category under the usual threshold, and a crisis exercise returns the same ranking as before.
@@ -187,7 +189,7 @@ Promotions 3 and 4 can swap. If all of them land before the pilot starts, no rea
 
 ## Decisions waiting for the owner
 
-1. The list of everyday skills (S-22). Default: the eight above.
+1. The list of everyday skills (S-22). **Taken on 2026-11-28:** the nine skills above; no everyday skill counts in a crisis.
 2. Where reports are read, and by whom during the pilot (S-23). Default: Supabase Studio, the owner.
 3. What the person asking sees about a helper (S-24). Default: skill level and account age.
 4. Whether only residents with the matching skill see a request (S-24). Default: yes.

@@ -22,3 +22,12 @@ PR #162 was merged on 2026-11-28. The plans for S-22 and S-23 are in PR #163 (`d
 - The demo seed was compared before and after: the 1252 crisis-skill rows of the 500 residents have the same hash, and three exercise scenarios give the same rows under the old and the new `profile_is_matchable`. Tied rows change position between any two activations, because the tie-break hashes the crisis id; compare by rank, not by position.
 - Performance on 20,500 profiles: activation in about 230 ms, radius filter on `profiles_location_idx`.
 - The migration was pushed to staging on 2026-11-29, after a dry run that listed only it. Staging runs the old code until this branch merges: it shows the new category with Polish names and the crisis checkbox.
+
+## Phase 2 adaptations
+
+- `taxonomy.test.ts` keeps a list of taxonomy migrations (`TAXONOMY_MIGRATIONS`). A later migration that adds a category or a skill must be added to it, or the test does not see it.
+- The category row in the new migration ends with the `used_in_crisis` flag, so the test's category pattern accepts an optional trailing boolean.
+- `profileStatus` treats a skill the taxonomy does not list as a crisis skill, so such a profile reads the existing "Żadna z Twoich umiejętności…" line.
+- The worktree had no `.husky/_`, so the pre-commit hook did not run for the phase 1 commits. `npx husky` was run before the phase 2 commit; lint and the course-material check were run by hand on the phase 1 tree and passed. Prettier then reformatted the roadmap table (the `in-progress` cell is wider), which is why the phase 2 diff touches many roadmap lines.
+- The migration was applied by hand to the shared local database and recorded in its migration history, so the preview and the smoke test could run without a reset.
+- Local walk on 2026-11-29 (preview on port 4401, account `s20-coordinator@example.test`): the picker and the three status lines in English; the category and skill names in Polish and Ukrainian; phone width in Polish; the map's seventh filter; a course on "Zakupy i drobne sprawunki" shown with its English name; the heat-wave exercise matched 165 people, as before the change, and showed no everyday skill. Squares for the new category on demo data were checked in SQL on the separate database (one square), not in the browser: the shared local database was seeded before this change.

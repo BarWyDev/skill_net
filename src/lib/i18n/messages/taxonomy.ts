@@ -1,5 +1,5 @@
-// Names of the six skill categories and of every skill, by slug (the slugs come from the taxonomy
-// migration, and taxonomy.test.ts checks this file against it). The database holds only Polish
+// Names of the seven skill categories and of every skill, by slug (the slugs come from the two taxonomy
+// migrations, and taxonomy.test.ts checks this file against them). The database holds only Polish
 // names (`name_pl`); crisis types, team templates and exercises are in `crisis.ts`. Polish is the shape; `en` and
 // `uk` are typed as it. Relative imports only, so `node:test` loads it. The Ukrainian text waits
 // for a native reader.
@@ -14,6 +14,7 @@ export const pl = {
     jezykowe: "Językowe",
     wojskowe: "Wojskowe / rezerwa",
     sprzet: "Narzędzia i sprzęt",
+    codzienne: "Pomoc codzienna",
   },
   skills: {
     "ratownik-medyczny": "Ratownik medyczny",
@@ -46,6 +47,15 @@ export const pl = {
     lodz: "Łódź / ponton",
     "samochod-terenowy": "Samochód terenowy",
     "lokal-ogrzewany-klimatyzowany": "Lokal ogrzewany / klimatyzowany",
+    zakupy: "Zakupy i drobne sprawunki",
+    odsniezanie: "Odśnieżanie",
+    "prace-w-ogrodzie": "Prace w ogrodzie",
+    "opieka-nad-zwierzeciem": "Opieka nad zwierzęciem",
+    "towarzystwo-i-rozmowa": "Towarzystwo i rozmowa",
+    "pomoc-przy-przeprowadzce": "Pomoc przy przeprowadzce",
+    "drobne-naprawy": "Drobne naprawy domowe",
+    "pomoc-z-telefonem-i-komputerem": "Pomoc z telefonem i komputerem",
+    "pomoc-w-sprawach-urzedowych": "Pomoc w sprawach urzędowych",
   },
 };
 
@@ -59,6 +69,7 @@ export const en: TaxonomyMessages = {
     jezykowe: "Languages",
     wojskowe: "Military / reserve",
     sprzet: "Tools and equipment",
+    codzienne: "Everyday help",
   },
   skills: {
     "ratownik-medyczny": "Paramedic",
@@ -91,6 +102,15 @@ export const en: TaxonomyMessages = {
     lodz: "Boat / inflatable boat",
     "samochod-terenowy": "Off-road vehicle",
     "lokal-ogrzewany-klimatyzowany": "Heated / air-conditioned premises",
+    zakupy: "Shopping and small errands",
+    odsniezanie: "Clearing snow",
+    "prace-w-ogrodzie": "Garden work",
+    "opieka-nad-zwierzeciem": "Looking after a pet",
+    "towarzystwo-i-rozmowa": "Company and conversation",
+    "pomoc-przy-przeprowadzce": "Help with moving house",
+    "drobne-naprawy": "Small home repairs",
+    "pomoc-z-telefonem-i-komputerem": "Help with a phone or computer",
+    "pomoc-w-sprawach-urzedowych": "Help with official paperwork",
   },
 };
 
@@ -102,6 +122,7 @@ export const uk: TaxonomyMessages = {
     jezykowe: "Мовні",
     wojskowe: "Військові / резерв",
     sprzet: "Інструменти та спорядження",
+    codzienne: "Повсякденна допомога",
   },
   skills: {
     "ratownik-medyczny": "Парамедик",
@@ -134,6 +155,15 @@ export const uk: TaxonomyMessages = {
     lodz: "Човен / понтон",
     "samochod-terenowy": "Позашляховик",
     "lokal-ogrzewany-klimatyzowany": "Приміщення з опаленням / кондиціонером",
+    zakupy: "Покупки та дрібні доручення",
+    odsniezanie: "Прибирання снігу",
+    "prace-w-ogrodzie": "Роботи в саду",
+    "opieka-nad-zwierzeciem": "Догляд за твариною",
+    "towarzystwo-i-rozmowa": "Товариство та розмова",
+    "pomoc-przy-przeprowadzce": "Допомога з переїздом",
+    "drobne-naprawy": "Дрібний домашній ремонт",
+    "pomoc-z-telefonem-i-komputerem": "Допомога з телефоном і комп’ютером",
+    "pomoc-w-sprawach-urzedowych": "Допомога в офіційних справах",
   },
 };
 
