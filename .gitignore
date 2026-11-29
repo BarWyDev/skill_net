@@ -36,6 +36,13 @@ data/
 # local QA test-account passwords (skillnet-qa skill)
 docs/qa/.konta.local
 
+# demo data scripts for production (never committed)
+scripts/demo-data/
+
+# owner's local documents (never committed)
+docs/audit/
+docs/claude-workflow-plan.md
+
 # staging database connection string for scripts/db-staging.mjs (never committed)
 .staging-db-url
 
