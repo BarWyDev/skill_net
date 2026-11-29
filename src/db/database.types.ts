@@ -623,6 +623,131 @@ export type Database = {
         }
         Relationships: []
       }
+      help_offers: {
+        Row: {
+          accepted_at: string | null
+          dismissed_at: string | null
+          helper_id: string
+          id: string
+          note: string | null
+          offered_at: string
+          operator_removed_at: string | null
+          operator_removed_reason: string | null
+          request_id: string
+          withdrawn_at: string | null
+          help_offer_state: string | null
+        }
+        ComputedFields: "help_offer_state"
+        Insert: {
+          accepted_at?: string | null
+          dismissed_at?: string | null
+          helper_id: string
+          id?: string
+          note?: string | null
+          offered_at?: string
+          operator_removed_at?: string | null
+          operator_removed_reason?: string | null
+          request_id: string
+          withdrawn_at?: string | null
+        }
+        Update: {
+          accepted_at?: string | null
+          dismissed_at?: string | null
+          helper_id?: string
+          id?: string
+          note?: string | null
+          offered_at?: string
+          operator_removed_at?: string | null
+          operator_removed_reason?: string | null
+          request_id?: string
+          withdrawn_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "help_offers_helper_id_fkey"
+            columns: ["helper_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "help_offers_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "help_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      help_requests: {
+        Row: {
+          closed_at: string | null
+          content_changed_at: string | null
+          created_at: string
+          description: string
+          details: string | null
+          expires_at: string
+          id: string
+          operator_hidden_at: string | null
+          operator_hidden_reason: string | null
+          renewed_at: string | null
+          reports_cleared_at: string | null
+          reports_hidden_at: string | null
+          requester_id: string
+          skill_slug: string
+          help_request_ended_at: string | null
+          help_request_hidden_reason: string | null
+        }
+        ComputedFields: "help_request_ended_at" | "help_request_hidden_reason"
+        Insert: {
+          closed_at?: string | null
+          content_changed_at?: string | null
+          created_at?: string
+          description: string
+          details?: string | null
+          expires_at: string
+          id?: string
+          operator_hidden_at?: string | null
+          operator_hidden_reason?: string | null
+          renewed_at?: string | null
+          reports_cleared_at?: string | null
+          reports_hidden_at?: string | null
+          requester_id: string
+          skill_slug: string
+        }
+        Update: {
+          closed_at?: string | null
+          content_changed_at?: string | null
+          created_at?: string
+          description?: string
+          details?: string | null
+          expires_at?: string
+          id?: string
+          operator_hidden_at?: string | null
+          operator_hidden_reason?: string | null
+          renewed_at?: string | null
+          reports_cleared_at?: string | null
+          reports_hidden_at?: string | null
+          requester_id?: string
+          skill_slug?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "help_requests_requester_id_fkey"
+            columns: ["requester_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "help_requests_skill_slug_fkey"
+            columns: ["skill_slug"]
+            isOneToOne: false
+            referencedRelation: "skills"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
       postcodes: {
         Row: {
           address_count: number
@@ -986,6 +1111,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_help_offer: { Args: { p_offer_id: string }; Returns: undefined }
       activate_crisis: {
         Args: {
           p_crisis_type: string
@@ -1008,6 +1134,17 @@ export type Database = {
         Returns: string
       }
       check_reason: { Args: { p_reason: string }; Returns: string }
+      check_resident_text: {
+        Args: {
+          p_allow_contact: boolean
+          p_field: string
+          p_max: number
+          p_min: number
+          p_text: string
+        }
+        Returns: string
+      }
+      close_help_request: { Args: { p_id: string }; Returns: undefined }
       coarsen_point: { Args: { p: unknown }; Returns: unknown }
       content_decision_check: {
         Args: { p_item_id: string; p_kind: string; p_note: string }
@@ -1056,11 +1193,16 @@ export type Database = {
         }
         Returns: string
       }
+      create_help_request: {
+        Args: { p_description: string; p_details: string; p_skill_slug: string }
+        Returns: string
+      }
       crisis_visible_skills: {
         Args: { p_matched: Json; p_user_id: string }
         Returns: Json
       }
       delete_course: { Args: { p_id: string }; Returns: undefined }
+      delete_help_request: { Args: { p_id: string }; Returns: undefined }
       density_block_geojson: {
         Args: { p_n: number; p_sx: number; p_sy: number }
         Returns: Json
@@ -1076,6 +1218,7 @@ export type Database = {
           sy: number
         }[]
       }
+      dismiss_help_offer: { Args: { p_offer_id: string }; Returns: undefined }
       end_crisis: { Args: { p_crisis_id: string }; Returns: boolean }
       ensure_skills_density_fresh: {
         Args: { p_category: string }
@@ -1144,6 +1287,55 @@ export type Database = {
           title: string
         }[]
       }
+      get_my_help_offers: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          category_slug: string
+          description: string
+          details: string
+          details_until: string
+          moderation: string
+          note: string
+          removed_reason: string
+          reported: boolean
+          request_ended: boolean
+          request_id: string
+          skill_slug: string
+          state: string
+        }[]
+      }
+      get_my_help_request_offers: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          account_age: string
+          note: string
+          offer_id: string
+          reported: boolean
+          request_id: string
+          skill_level: number
+          state: string
+        }[]
+      }
+      get_my_help_requests: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          accepted_count: number
+          awaiting_review: boolean
+          category_slug: string
+          description: string
+          details: string
+          erase_on: string
+          expires_on: string
+          hidden_reason: string
+          id: string
+          is_closed: boolean
+          is_expired: boolean
+          moderation_reasons: string[]
+          renewed: boolean
+          skill_slug: string
+          waiting_count: number
+        }[]
+      }
       get_my_number_reveals: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1169,6 +1361,19 @@ export type Database = {
           title: string
         }[]
       }
+      get_nearby_help_requests: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          category_slug: string
+          cell: Json
+          description: string
+          expires_on: string
+          id: string
+          offer_state: string
+          reported: boolean
+          skill_slug: string
+        }[]
+      }
       get_skills_density: {
         Args: { p_category?: string }
         Returns: {
@@ -1192,6 +1397,44 @@ export type Database = {
         Args: { p_email: string; p_note: string }
         Returns: undefined
       }
+      help_offer_state: {
+        Args: {
+          p_offer: Omit<
+            Database["public"]["Tables"]["help_offers"]["Row"],
+            Database["public"]["Tables"]["help_offers"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
+      help_open_count: { Args: { p_requester: string }; Returns: number }
+      help_request_ended_at: {
+        Args: {
+          p_request: Omit<
+            Database["public"]["Tables"]["help_requests"]["Row"],
+            Database["public"]["Tables"]["help_requests"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
+      help_request_hidden_reason: {
+        Args: {
+          p_request: Omit<
+            Database["public"]["Tables"]["help_requests"]["Row"],
+            Database["public"]["Tables"]["help_requests"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
+      help_request_visible_to: {
+        Args: {
+          p_request: Omit<
+            Database["public"]["Tables"]["help_requests"]["Row"],
+            Database["public"]["Tables"]["help_requests"]["ComputedFields"]
+          >
+          p_viewer: string
+        }
+        Returns: boolean
+      }
       is_coordinator: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_in_poland: { Args: { p_lat: number; p_lng: number }; Returns: boolean }
       lookup_postcode: {
@@ -1204,6 +1447,10 @@ export type Database = {
       my_latest_consent_version: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      offer_help: {
+        Args: { p_note: string; p_request_id: string }
+        Returns: undefined
       }
       operator_hide_content: {
         Args: {
@@ -1233,6 +1480,21 @@ export type Database = {
           report_id: string
           reporter_id: string
           subject_id: string
+        }[]
+      }
+      operator_list_moderated_content: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          description: string
+          details: string
+          edited_since_hidden: boolean
+          hidden_at: string
+          item_id: string
+          kind: string
+          operator_reason: string
+          state: string
+          title: string
+          undecided_reports: number
         }[]
       }
       operator_list_moderated_courses: {
@@ -1267,12 +1529,17 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      purge_help_requests: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       record_my_consent: { Args: { p_version: string }; Returns: undefined }
       refresh_skills_density: {
         Args: { p_category: string }
         Returns: undefined
       }
       renew_course: { Args: { p_id: string }; Returns: undefined }
+      renew_help_request: { Args: { p_id: string }; Returns: undefined }
       report_content: {
         Args: {
           p_item_id: string
@@ -1345,6 +1612,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      update_help_request: {
+        Args: { p_description: string; p_details: string; p_id: string }
+        Returns: undefined
+      }
       visible_match_count: {
         Args: { "": Database["public"]["Tables"]["crises"]["Row"] }
         Returns: {
@@ -1352,6 +1623,10 @@ export type Database = {
         } & "the function public.visible_match_count with parameter or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache"
       }
       withdraw_from_course: { Args: { p_id: string }; Returns: undefined }
+      withdraw_help_offer: {
+        Args: { p_request_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

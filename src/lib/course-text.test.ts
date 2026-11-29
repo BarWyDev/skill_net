@@ -93,3 +93,31 @@ test("the report note: optional, at most 300 characters, no contact details", ()
   const dated = "W opisie od 21.10.2026 jest cennik";
   assert.deepEqual(checkCourseText(dated, "report_note"), { ok: true, text: dated });
 });
+
+test("the help request texts: bounds, and contact allowed only in the details", () => {
+  assert.equal(checkCourseText("a".repeat(19), "help_description").ok, false);
+  assert.equal(checkCourseText("a".repeat(20), "help_description").ok, true);
+  assert.equal(checkCourseText("a".repeat(500), "help_description").ok, true);
+  assert.deepEqual(checkCourseText("a".repeat(501), "help_description"), {
+    ok: false,
+    code: "help_description_invalid",
+  });
+  assert.deepEqual(checkCourseText(`${DESCRIPTION} 600 100 200`, "help_description"), {
+    ok: false,
+    code: "help_description_contact",
+  });
+
+  assert.deepEqual(checkCourseText("", "help_details"), { ok: true, text: null });
+  const details = "Ul. Długa 5, sobota 10:00, tel. 600 100 200, jan@example.pl";
+  assert.deepEqual(checkCourseText(details, "help_details"), { ok: true, text: details });
+  assert.equal(checkCourseText("a".repeat(500), "help_details").ok, true);
+  assert.deepEqual(checkCourseText("a".repeat(501), "help_details"), { ok: false, code: "help_details_invalid" });
+
+  assert.deepEqual(checkCourseText(null, "offer_note"), { ok: true, text: null });
+  assert.equal(checkCourseText("a".repeat(200), "offer_note").ok, true);
+  assert.deepEqual(checkCourseText("a".repeat(201), "offer_note"), { ok: false, code: "offer_note_invalid" });
+  assert.deepEqual(checkCourseText("Mogę w sobotę, zadzwoń 600-100-200", "offer_note"), {
+    ok: false,
+    code: "offer_note_contact",
+  });
+});

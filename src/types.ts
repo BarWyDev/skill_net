@@ -314,3 +314,102 @@ export interface MyCourseSignupDTO {
   /** Null: the course is not under moderation. */
   moderation: CourseModeration | null;
 }
+
+/**
+ * Why a help request is hidden from every neighbour, in the order the database checks (S-24). No
+ * `paused`: a pause hides nothing here. No `skill_removed`: the person asking need not hold the skill.
+ */
+export type HelpHiddenReason =
+  CourseModeration | "closed" | "expired" | "no_location" | "recent_move" | "square_hidden";
+
+/** The state of an offer of help, derived in one order by `help_offer_state` (S-24). */
+export type HelpOfferState = "waiting" | "accepted" | "resigned" | "withdrawn" | "dismissed" | "removed";
+
+/** The helper's account age as the person asking sees it: a band, never a date. */
+export type AccountAgeBand = "under_3_months" | "under_1_year" | "over_1_year";
+
+/** Parsed request form, ready for `create_help_request` or `update_help_request`. Texts are normalised. */
+export interface HelpRequestInput {
+  description: string;
+  /** Place, time and contact, read only by accepted helpers. Null: not given yet. */
+  details: string | null;
+}
+
+/** One of the caller's own help requests. Offers are counts here; their rows are separate. */
+export interface MyHelpRequestDTO extends HelpRequestInput {
+  id: string;
+  skillSlug: string;
+  categorySlug: string;
+  /** The last open day (`YYYY-MM-DD`, Warsaw). */
+  expiresOn: string;
+  /** The one renewal has been used. */
+  renewed: boolean;
+  isClosed: boolean;
+  isExpired: boolean;
+  /** The day the request and its offers are erased, once it has ended. */
+  eraseOn: string | null;
+  /** Null: visible to eligible neighbours with the skill around its square. */
+  hiddenReason: HelpHiddenReason | null;
+  /** As in `MyCourseDTO`: never a note, a reporter or a count. */
+  moderationReasons: ReportReason[] | null;
+  awaitingReview: boolean;
+  waitingCount: number;
+  acceptedCount: number;
+}
+
+/**
+ * An offer on one of the caller's requests, as the person asking sees it: never an account id, a
+ * name, a square or a date. Only the states the person asking can still act on are listed.
+ */
+export interface HelpOfferForRequesterDTO {
+  id: string;
+  requestId: string;
+  state: Extract<HelpOfferState, "waiting" | "accepted" | "resigned">;
+  /** The helper's current level of the request's skill; null when it has none or they dropped it. */
+  skillLevel: 1 | 2 | 3 | null;
+  accountAge: AccountAgeBand;
+  note: string | null;
+  /** The caller reported this offer. */
+  reported: boolean;
+}
+
+/**
+ * An open request around the viewer for a skill the viewer holds (S-24). Never the person asking,
+ * the details, a count of offers or a creation date.
+ */
+export interface NearbyHelpRequestDTO {
+  id: string;
+  skillSlug: string;
+  categorySlug: string;
+  description: string;
+  /** The request's 2 km square. */
+  cell: Polygon;
+  /** The last open day (`YYYY-MM-DD`, Warsaw). */
+  expiresOn: string;
+  /** The state of the viewer's own offer on it, or null. */
+  offerState: HelpOfferState | null;
+  /** The viewer reported the request's current text. */
+  reported: boolean;
+}
+
+/** One of the viewer's offers of help, as the helper sees it. A withdrawn offer is not listed. */
+export interface MyHelpOfferDTO {
+  requestId: string;
+  skillSlug: string;
+  categorySlug: string;
+  description: string;
+  /** The helper's own note. */
+  note: string | null;
+  state: Exclude<HelpOfferState, "withdrawn">;
+  requestEnded: boolean;
+  /** The hand-over text: only while accepted, not hidden by the operator and up to 7 days after the end. */
+  details: string | null;
+  /** The last day the details are shown, while they are. */
+  detailsUntil: string | null;
+  /** The request's moderation state, or null. */
+  moderation: CourseModeration | null;
+  /** The operator's reason for a removed offer. */
+  removedReason: ReportReason | null;
+  /** The viewer reported the request's current text. */
+  reported: boolean;
+}

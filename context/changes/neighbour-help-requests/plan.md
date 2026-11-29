@@ -600,98 +600,98 @@ The notice describes requests and offers, the app starts sending the consent ver
 
 #### Automated
 
-- [ ] 1.1 The migration applies on a clean database: `npx supabase db reset` (or the scratch copy)
-- [ ] 1.2 Database suites pass, including the new one and the unchanged course, reports and grants suites: `npm run test:db`
-- [ ] 1.3 Types are current: `npm run db:types` plus the formatting command leaves no diff after the commit
-- [ ] 1.4 Type checking passes with the app unchanged: `npx astro check`
-- [ ] 1.5 Linting passes: `npm run lint`
-- [ ] 1.6 Unit tests still pass: `npm run test:unit`
+- [x] 1.1 The migration applies on a clean database: `npx supabase db reset` (or the scratch copy) — d4b5bce
+- [x] 1.2 Database suites pass, including the new one and the unchanged course, reports and grants suites: `npm run test:db` — d4b5bce
+- [x] 1.3 Types are current: `npm run db:types` plus the formatting command leaves no diff after the commit — d4b5bce
+- [x] 1.4 Type checking passes with the app unchanged: `npx astro check` — d4b5bce
+- [x] 1.5 Linting passes: `npm run lint` — d4b5bce
+- [x] 1.6 Unit tests still pass: `npm run test:unit` — d4b5bce
 
 #### Manual
 
-- [ ] 1.7 In local Studio, a request is returned by `get_nearby_help_requests` for the resident who holds the skill and not for the other
-- [ ] 1.8 An offer, an acceptance and a resignation made from SQL show the expected `state` and `details` on both sides
-- [ ] 1.9 The migration is pushed to staging after a dry run that shows only this migration
+- [x] 1.7 In local Studio, a request is returned by `get_nearby_help_requests` for the resident who holds the skill and not for the other — d4b5bce
+- [x] 1.8 An offer, an acceptance and a resignation made from SQL show the expected `state` and `details` on both sides — d4b5bce
+- [x] 1.9 The migration is pushed to staging after a dry run that shows only this migration — d4b5bce
 
 ### Phase 2: Database: reports on requests and offers
 
 #### Automated
 
-- [ ] 2.1 Both migrations apply on a clean database: `npx supabase db reset` (or the scratch copy)
-- [ ] 2.2 Database suites pass, including `help_reports_test.sql` and the corrected `content_reports_test.sql`: `npm run test:db`
-- [ ] 2.3 Unit tests pass, including the reason lists of all three migrations: `npm run test:unit`
-- [ ] 2.4 Types are current and formatted
-- [ ] 2.5 Type checking passes: `npx astro check`
-- [ ] 2.6 Linting passes: `npm run lint`
+- [x] 2.1 Both migrations apply on a clean database: `npx supabase db reset` (or the scratch copy) — e641304
+- [x] 2.2 Database suites pass, including `help_reports_test.sql` and the corrected `content_reports_test.sql`: `npm run test:db` — e641304
+- [x] 2.3 Unit tests pass, including the reason lists of all three migrations: `npm run test:unit` — e641304
+- [x] 2.4 Types are current and formatted — e641304
+- [x] 2.5 Type checking passes: `npx astro check` — e641304
+- [x] 2.6 Linting passes: `npm run lint` — e641304
 
 #### Manual
 
-- [ ] 2.7 In local Studio, a report on a request and one on an offer appear in `operator_list_content_reports()` with the snapshot
-- [ ] 2.8 `operator_hide_content` and `operator_restore_content` on an offer behave as described and each appends one event
-- [ ] 2.9 The migration is pushed to staging after a dry run that shows only this migration
+- [x] 2.7 In local Studio, a report on a request and one on an offer appear in `operator_list_content_reports()` with the snapshot — e641304
+- [x] 2.8 `operator_hide_content` and `operator_restore_content` on an offer behave as described and each appends one event — e641304
+- [x] 2.9 The migration is pushed to staging after a dry run that shows only this migration — e641304
 
 ### Phase 3: The person asking
 
 #### Automated
 
-- [ ] 3.1 Unit tests pass, including the new bounds, the contact exception and the catalogue test for `help.ts`: `npm run test:unit`
-- [ ] 3.2 Type checking passes: `npx astro check`
-- [ ] 3.3 Linting passes: `npm run lint`
-- [ ] 3.4 The build passes: `npm run build`
-- [ ] 3.5 Database suites still pass: `npm run test:db`
-- [ ] 3.6 Smoke passes against the preview with `ENABLED_LOCALES=pl,en,uk`: `npm run smoke`
+- [x] 3.1 Unit tests pass, including the new bounds, the contact exception and the catalogue test for `help.ts`: `npm run test:unit` — 7917b4b
+- [x] 3.2 Type checking passes: `npx astro check` — 7917b4b
+- [x] 3.3 Linting passes: `npm run lint` — 7917b4b
+- [x] 3.4 The build passes: `npm run build` — 7917b4b
+- [x] 3.5 Database suites still pass: `npm run test:db` — 7917b4b
+- [x] 3.6 Smoke passes against the preview with `ENABLED_LOCALES=pl,en,uk`: `npm run smoke` — 7917b4b
 
 #### Manual
 
-- [ ] 3.7 An eligible resident adds a request for a skill they do not hold, edits it, renews it once and sees no renew button afterwards
-- [ ] 3.8 A phone number in the description shows its message; a phone number in the details is saved
-- [ ] 3.9 "Przyjmij" is disabled until the details are written, the details are shown beside the button, and after accepting the row reads accepted with "Cofnij"
-- [ ] 3.10 "Nie, dziękuję" and "Cofnij" remove the offer from the list
-- [ ] 3.11 The fourth request shows the limit note; a closed request shows its erase date
-- [ ] 3.12 A resident 10 days old and one who moved 3 days ago see why they cannot ask, with the date it ends
-- [ ] 3.13 The page reads correctly in English and Ukrainian at phone width
+- [x] 3.7 An eligible resident adds a request for a skill they do not hold, edits it, renews it once and sees no renew button afterwards — 7917b4b
+- [x] 3.8 A phone number in the description shows its message; a phone number in the details is saved — 7917b4b
+- [x] 3.9 "Przyjmij" is disabled until the details are written, the details are shown beside the button, and after accepting the row reads accepted with "Cofnij" — 7917b4b
+- [x] 3.10 "Nie, dziękuję" and "Cofnij" remove the offer from the list — 7917b4b
+- [x] 3.11 The fourth request shows the limit note; a closed request shows its erase date — 7917b4b
+- [x] 3.12 A resident 10 days old and one who moved 3 days ago see why they cannot ask, with the date it ends — 7917b4b
+- [x] 3.13 The page reads correctly in English and Ukrainian at phone width — 7917b4b
 
 ### Phase 4: The helper and reporting
 
 #### Automated
 
-- [ ] 4.1 Unit tests pass, including the catalogues: `npm run test:unit`
-- [ ] 4.2 Type checking passes: `npx astro check`
-- [ ] 4.3 Linting passes: `npm run lint`
-- [ ] 4.4 The build passes: `npm run build`
-- [ ] 4.5 Database suites still pass: `npm run test:db`
-- [ ] 4.6 Smoke passes against the preview: `npm run smoke`
+- [x] 4.1 Unit tests pass, including the catalogues: `npm run test:unit` — a0ac2a9
+- [x] 4.2 Type checking passes: `npx astro check` — a0ac2a9
+- [x] 4.3 Linting passes: `npm run lint` — a0ac2a9
+- [x] 4.4 The build passes: `npm run build` — a0ac2a9
+- [x] 4.5 Database suites still pass: `npm run test:db` — a0ac2a9
+- [x] 4.6 Smoke passes against the preview: `npm run smoke` — a0ac2a9
 
 #### Manual
 
-- [ ] 4.7 The request is listed for the neighbour with the skill and not for the one without; the one without sees the hint to add skills
-- [ ] 4.8 The person asking sees the note, the level or its absence, and the age band, and nothing else about the neighbour
-- [ ] 4.9 After acceptance the helper reads the details with the day they end; a resignation and a taken-back acceptance each show on the other side
-- [ ] 4.10 A second accepted helper reads the same details
-- [ ] 4.11 A closed request leaves the neighbours' list at once and the accepted helper still reads the details
-- [ ] 4.12 Three neighbours report a request: it leaves a fourth neighbour's list, and the person asking sees the pending state with the reasons and no note
-- [ ] 4.13 The person asking reports an offer: it leaves the list, and `operator_list_content_reports()` shows it with the note
-- [ ] 4.14 After `operator_hide_content` on the request the accepted helper loses the details; on an offer the helper sees it removed with the reason
-- [ ] 4.15 The course report form on `/kursy` works as before
-- [ ] 4.16 The page, the forms and every state read correctly in English and Ukrainian, at phone width and at computer width
+- [x] 4.7 The request is listed for the neighbour with the skill and not for the one without; the one without sees the hint to add skills — a0ac2a9
+- [x] 4.8 The person asking sees the note, the level or its absence, and the age band, and nothing else about the neighbour — a0ac2a9
+- [x] 4.9 After acceptance the helper reads the details with the day they end; a resignation and a taken-back acceptance each show on the other side — a0ac2a9
+- [x] 4.10 A second accepted helper reads the same details — a0ac2a9
+- [x] 4.11 A closed request leaves the neighbours' list at once and the accepted helper still reads the details — a0ac2a9
+- [x] 4.12 Three neighbours report a request: it leaves a fourth neighbour's list, and the person asking sees the pending state with the reasons and no note — a0ac2a9
+- [x] 4.13 The person asking reports an offer: it leaves the list, and `operator_list_content_reports()` shows it with the note — a0ac2a9
+- [x] 4.14 After `operator_hide_content` on the request the accepted helper loses the details; on an offer the helper sees it removed with the reason — a0ac2a9
+- [x] 4.15 The course report form on `/kursy` works as before — a0ac2a9
+- [x] 4.16 The page, the forms and every state read correctly in English and Ukrainian, at phone width and at computer width — a0ac2a9
 
 ### Phase 5: Privacy notice, consent version and navigation
 
 #### Automated
 
-- [ ] 5.1 Unit tests pass, including the pinned hashes for the new version: `npm run test:unit`
-- [ ] 5.2 Type checking passes: `npx astro check`
-- [ ] 5.3 Linting passes: `npm run lint`
-- [ ] 5.4 The build passes: `npm run build`
-- [ ] 5.5 Database suites pass: `npm run test:db`
-- [ ] 5.6 Smoke passes against the preview, including the header link and the privacy notice check: `npm run smoke`
-- [ ] 5.7 The course-material guard passes: `scripts/check-no-course-material.sh`
+- [x] 5.1 Unit tests pass, including the pinned hashes for the new version: `npm run test:unit` — 71c1eed
+- [x] 5.2 Type checking passes: `npx astro check` — 71c1eed
+- [x] 5.3 Linting passes: `npm run lint` — 71c1eed
+- [x] 5.4 The build passes: `npm run build` — 71c1eed
+- [x] 5.5 Database suites pass: `npm run test:db` — 71c1eed
+- [x] 5.6 Smoke passes against the preview, including the header link and the privacy notice check: `npm run smoke` — 71c1eed
+- [x] 5.7 The course-material guard passes: `scripts/check-no-course-material.sh` — 71c1eed
 
 #### Manual
 
-- [ ] 5.8 The owner has read the new Polish paragraphs of `/prywatnosc` and accepts them
-- [ ] 5.9 `/prywatnosc` shows the new version date, and the translations show the Polish original below
-- [ ] 5.10 The header fits at phone width in Polish, English and Ukrainian, signed in and signed out
+- [x] 5.8 The owner has read the new Polish paragraphs of `/prywatnosc` and accepts them — 71c1eed
+- [x] 5.9 `/prywatnosc` shows the new version date, and the translations show the Polish original below
+- [x] 5.10 The header fits at phone width in Polish, English and Ukrainian, signed in and signed out
 - [ ] 5.11 On staging, an existing test account is sent to `/zgoda` once after the merge; a new Admin API account carries the new `consent_version`
 - [ ] 5.12 Staging walk with three accounts: the request is visible only to the neighbour with the skill; the details reach only the accepted helper; a resignation and a taken-back acceptance show on the other side
 - [ ] 5.13 Staging walk: a reported request is hidden after the third report and restored by the operator by following the README only; a reported offer is removed by the operator

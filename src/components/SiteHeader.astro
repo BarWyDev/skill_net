@@ -51,6 +51,7 @@ const navLink = (href: string) => {
         {isCoordinator && <a {...navLink("/koordynator")}>{t.coordinator}</a>}
         <a {...navLink("/mapa")}>{t.map}</a>
         <a {...navLink("/kursy")}>{t.courses}</a>
+        <a {...navLink("/pomoc")}>{t.help}</a>
         <a {...navLink("/profil")}>{t.profile}</a>
         <form method="POST" action="/api/auth/signout">
           <button type="submit" class:list={cn(NAV_LINK, "cursor-pointer")}>

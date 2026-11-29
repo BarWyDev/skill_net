@@ -23,6 +23,8 @@ const CRISIS_END_PATH = "/api/koordynator/kryzysy/00000000-0000-0000-0000-000000
 // The break-glass page: the gates must refuse both the reason form (GET) and the reveal (POST).
 const REVEAL_PATH = "/koordynator/kryzys/00000000-0000-0000-0000-000000000000/kontakty";
 const REVEAL_FORM = { reason: "Smoke test: brak potwierdzeń" };
+// The help endpoints are protected, so the id never reaches a lookup.
+const NIL_UUID = "00000000-0000-0000-0000-000000000000";
 // The auth throttle (src/lib/auth-throttle.ts) ignores loopback visitors, which is what local workerd
 // reports, so the steps that exercise it claim a documentation address and a fresh email per run.
 const THROTTLE_IP = `192.0.2.${Date.now() % 250}`;
@@ -206,6 +208,23 @@ const readonlySteps = [
       }),
     { status: 302, location: "/auth/signin" },
   ],
+  ["pomoc redirects anonymous user", () => request("/pomoc"), { status: 302, location: "/auth/signin" }],
+  ...[
+    ["create", "utworz", { skill_slug: "first-aid", description: "", details: "" }],
+    ["edit", "edytuj", { id: NIL_UUID, description: "", details: "" }],
+    ["renew", "odnow", { id: NIL_UUID }],
+    ["close", "zamknij", { id: NIL_UUID }],
+    ["delete", "usun", { id: NIL_UUID, confirm: "1" }],
+    ["accept", "przyjmij", { offer_id: NIL_UUID }],
+    ["dismiss", "odrzuc", { offer_id: NIL_UUID }],
+    ["offer", "oferuj", { id: NIL_UUID, note: "" }],
+    ["withdraw", "wycofaj", { id: NIL_UUID }],
+    ["report", "zglos", { kind: "help_request", id: NIL_UUID, reason: "offensive", note: "" }],
+  ].map(([name, path, form]) => [
+    `help ${name} redirects anonymous user`,
+    () => request(`/api/pomoc/${path}`, { method: "POST", form }),
+    { status: 302, location: "/auth/signin" },
+  ]),
   // The lookup takes the postcode in a POST body, so it never appears in a request URL.
   [
     "postcode lookup finds known code",
@@ -248,6 +267,13 @@ const readonlySteps = [
     { status: 200, bodyIncludes: "112", cacheControlIncludes: "private" },
   ],
   ["landing page links the rules", () => request("/"), { status: 200, bodyIncludes: 'href="/zasady"' }],
+  // The neighbour-help page is for signed-in residents only, and so is its header link (S-24).
+  ["landing page hides the help link", () => request("/"), { status: 200, bodyExcludes: 'href="/pomoc"' }],
+  [
+    "privacy notice describes help requests",
+    () => request("/prywatnosc"),
+    { status: 200, bodyIncludes: "Prośbę o pomoc widzą zalogowani mieszkańcy" },
+  ],
   [
     "confirm without token redirects to link error",
     () => request("/auth/confirm"),
@@ -477,6 +503,7 @@ const writeSteps = [
     () => request("/auth/confirm", { method: "POST", form: { token_hash: "smoke-not-a-token", type: "magiclink" } }),
     { status: 200, bodyIncludes: 'action="/api/auth/signout"', cacheControlIncludes: "no-store" },
   ],
+  ["profil links neighbour help", () => request("/profil"), { status: 200, bodyIncludes: 'href="/pomoc"' }],
   [
     "profil hides koordynator link from resident",
     () => request("/profil"),

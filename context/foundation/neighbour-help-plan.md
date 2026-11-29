@@ -52,7 +52,7 @@ None of these slices blocks the pilot, and none of them touches the crisis path.
 
 Neighbour courses already solved most of the hard parts, in `supabase/migrations/20261021120000_neighbour_courses.sql`:
 
-- `course_resident_eligible` and `course_eligible_on`: who may take part (an account older than 14 days, no change of location in the last 7 days, not paused).
+- `course_resident_eligible` and `course_eligible_on`: who may take part (a location, an account older than 14 days, no change of location in the last 7 days, a confirmed email, a consent). Pause is not part of it: pause only hides a paused organiser's courses, through `course_hidden_reason`.
 - `density_square` and `course_visible_to`: a viewer sees an item only from their own 2 km square and the eight around it, and only in a square that the public map shows.
 - `course_hidden_reason`: one ordered list of reasons why an item is hidden.
 - `check_course_text`: length and content rules for text typed by residents.
@@ -100,7 +100,7 @@ The list, confirmed by the owner on 2026-11-28 (the slugs are permanent once shi
 
 ## S-23: reports and community rules
 
-> Corrected on 2026-11-29 from the slice's own plan (`context/changes/content-reports-and-rules/plan.md`), which wins where the two differ.
+> Corrected on 2026-11-29 from the slice's own plan (`context/archive/2026-11-28-content-reports-and-rules/plan.md`), which wins where the two differ.
 
 **The resident gets** a "Zgłoś" form on a course, in "W okolicy" and in "Moje zapisy", with a reason from a fixed list of six and an optional short note, and a public page `/zasady` with the community rules and safety advice. **The operator gets** a list of reports, a list of hidden courses, and one call to hide an item and one to restore it.
 
@@ -113,25 +113,27 @@ The list, confirmed by the owner on 2026-11-28 (the slugs are permanent once shi
 
 ## S-24: help requests
 
+> Corrected on 2026-11-29 from the slice's own plan (`context/changes/neighbour-help-requests/plan.md`), which wins where the two differ.
+
 **The resident gets** a new page `/pomoc` with three sections, mirroring `/kursy`: "Moje prośby", "Prośby w okolicy" and "Moje oferty pomocy".
 
 The flow:
 
 1. The person asking picks one skill from the taxonomy and writes a short description. The form reminds them not to put a name, an address or a phone number in it. The request is open for 14 days and can be renewed once.
 2. Neighbours who declared that skill, from the same square and the eight around it, see the request in "Prośby w okolicy": the skill, the description, the square and how long it stays open. Nobody else sees it.
-3. A neighbour clicks "Mogę pomóc". They may withdraw until the details are handed over.
-4. The person asking sees how many neighbours offered and, for each offer, only the level of the skill and how long the account has existed.
-5. The person asking accepts an offer and writes the details (place, time, how to get in touch). Only accepted helpers can read them.
-6. The person asking closes the request, or it expires.
+3. A neighbour clicks "Mogę pomóc" and may add a note of up to 200 characters, with no contact details. They may withdraw a waiting offer, and resign after it was accepted.
+4. The person asking sees each offer with only the level of the skill (when the skill has levels), how long the account has existed as a band (under 3 months, under a year, over a year) and the note. They can dismiss any offer, and report it.
+5. The person asking writes the details once (place, time, how to get in touch; a phone number or an email is allowed here, not in the description or the note) and accepts offer by offer, with the details shown beside the button. Only accepted helpers can read them. Either side can undo an acceptance: the helper resigns, the person asking takes it back, and each sees what the other did.
+6. The person asking closes the request (final), or it expires after 14 days. It leaves the neighbours' list at once; accepted helpers read the details for 7 more days; 30 days after the end the request, its details and its offers are erased. The person asking can delete it earlier.
 
-- **Data:** tables `help_requests` (the person asking, skill, description, details, opened, closed, reason for closing) and `help_offers` (request, helper, offered, withdrawn, accepted). Functions in the shape of the course ones: create, renew, close, list mine, list nearby, offer, withdraw, accept, list my offers. The visibility function adds one rule to the course rules: the viewer holds the request's skill. Limits: three open requests per resident, and a limit of offers per helper per day. `content_reports` (S-23) accepts the kind "help request", and the hidden-reason function covers requests.
+- **Data:** tables `help_requests` (the person asking, skill, description, details, created, expires, renewed, closed, and the moderation columns of `courses`) and `help_offers` (its own id, request, helper, note, offered, withdrawn, accepted, dismissed, removed by the operator with a reason). Functions in the shape of the course ones: create, edit, renew, close, delete, list mine, list the offers on mine, list nearby, offer, withdraw, accept, dismiss, list my offers. No function returns an account id to a client. The visibility function `help_request_visible_to` adds one rule to the course rules: the viewer holds the request's skill. Pausing hides neither requests nor offers. Limits: three open requests per resident, ten offers per helper per 24 hours, one renewal. `content_reports` (S-23) accepts the kinds `help_request` (three reporters hide it, as for courses) and `help_offer` (reported only by the person asking; dismisses the offer at once, no threshold); the operator hides or restores a request, removes or restores an offer, and lists all kinds with `operator_list_moderated_content`.
 - **App:** `src/lib/services/help.ts`, validation with zod, endpoints in `src/pages/api/pomoc/`, the page `src/pages/pomoc.astro` with components in `src/components/help/`, the catalogue `src/lib/i18n/messages/help.ts`, `/pomoc` added to `PROTECTED_ROUTES` in `src/middleware.ts`. The safety advice from `/zasady` is shown above the accept button. A resident with no matching request nearby sees a hint to add skills to the profile, which is the everyday reason to keep it current.
-- **Privacy:** requests and offers are new personal data; the notice gains a section like the one for courses, with a new consent version. A request reveals that someone in a square needs help, so it follows the course rule: shown only in a square the public map shows.
+- **Privacy:** requests and offers are new personal data; the notice gains paragraphs on who reads each part and on the 7 and 30 days, under consent version `2026-11-30`. A request reveals that someone in a square needs help, so it follows the course rule: shown only in a square the public map shows.
 - **Tests:** a pgTAP suite `neighbour_help_requests_test.sql` covering who sees a request (skill, squares, eligibility, pause, hidden square), that details are readable only by accepted helpers, the limits, expiry and renewal, and erasure on both sides; unit tests for validation and text rules; smoke for the page and each endpoint.
-- **Open:** what the person asking sees about a helper; whether everyone nearby should see a request; limits (see the slice's Unknowns in the roadmap).
+- **Open:** none left; the Unknowns were resolved with the owner on 2026-11-29 (see the roadmap).
 - **Done when:** on staging, with three test accounts, a request is visible only to the neighbour with the skill, the details reach only the accepted helper, a reported request is hidden, and unregistering either person removes their side at once.
 
-Suggested phases for the slice's own plan: database and tests; the person asking ("Moje prośby"); the helper ("Prośby w okolicy", "Moje oferty pomocy"); notice, consent, smoke and navigation.
+The slice's plan has five phases: database for requests and offers; database for reports on them; the person asking ("Moje prośby"); the helper and reporting ("Prośby w okolicy", "Moje oferty pomocy"); notice, consent, navigation and documents.
 
 ## S-25: email notifications
 

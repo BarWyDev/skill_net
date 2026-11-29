@@ -1,0 +1,161 @@
+---
+// "Moje oferty pomocy": the helper's offers with the answer of the person asking, and the details
+// once accepted. Every state the other side or the operator caused is said in words. Plain form
+// POSTs to /api/pomoc/*. No person asking and no square: neither is ever returned.
+import StatusLine from "@/components/StatusLine.astro";
+import ReportForm from "@/components/courses/ReportForm.astro";
+import { format, formatDate } from "@/lib/i18n/format";
+import { help } from "@/lib/i18n/messages/help";
+import { reports } from "@/lib/i18n/messages/reports";
+import { INLINE_LINK, SECTION_TITLE, type StatusTone } from "@/lib/site-styles";
+import { cn } from "@/lib/utils";
+import type { MyHelpOfferDTO } from "@/types";
+
+interface Props {
+  offers: MyHelpOfferDTO[];
+  /** Every skill name by slug, in the request's language. */
+  skillNames: Map<string, string>;
+  /** Every category name by slug, in the request's language. */
+  categoryNames: Map<string, string>;
+}
+
+const { offers, skillNames, categoryNames } = Astro.props;
+const { locale } = Astro.locals;
+const t = help[locale].myOffers;
+const reportT = reports[locale];
+
+const TONES: Record<MyHelpOfferDTO["state"], StatusTone> = {
+  waiting: "attention",
+  accepted: "done",
+  resigned: "neutral",
+  dismissed: "neutral",
+  removed: "attention",
+};
+const STATES: Record<MyHelpOfferDTO["state"], string> = {
+  waiting: t.waiting,
+  accepted: t.accepted,
+  resigned: t.resigned,
+  dismissed: t.dismissed,
+  removed: t.removed,
+};
+
+const active = (offer: MyHelpOfferDTO) => offer.state === "waiting" || offer.state === "accepted";
+const SMALL_BUTTON = "inline-flex min-h-11 items-center justify-center px-4 font-bold";
+const HINT = "text-ash mt-2 text-[0.9375rem] leading-relaxed";
+---
+
+<section aria-labelledby="my-help-offers-title">
+  <h2 id="my-help-offers-title" class:list={SECTION_TITLE}>
+    {t.title}
+  </h2>
+  <p class="text-ash mt-4 leading-relaxed">{t.lead}</p>
+
+  {offers.length === 0 ? (
+    <p class="text-ash mt-6 leading-relaxed">{t.none}</p>
+  ) : (
+    <ul class="mt-8 space-y-8">
+      {offers.map((offer) => (
+        <li>
+          <article aria-labelledby={`my-offer-${offer.requestId}-title`} class="border-seam border-t pt-6">
+            <h3 id={`my-offer-${offer.requestId}-title`} class="text-xl font-bold break-words">
+              {skillNames.get(offer.skillSlug) ?? offer.skillSlug}
+            </h3>
+            <p class="text-ash mt-1">{categoryNames.get(offer.categorySlug) ?? offer.categorySlug}</p>
+            <p class="mt-4 leading-relaxed break-words">{offer.description}</p>
+            {offer.note && (
+              <div class="mt-3">
+                <p class="text-ash">{t.yourNote}</p>
+                <p class="mt-1 leading-relaxed break-words">{offer.note}</p>
+              </div>
+            )}
+
+            <div class="mt-4 space-y-2">
+              <StatusLine tone={TONES[offer.state]}>
+                <p>{STATES[offer.state]}</p>
+                {offer.state === "removed" && (
+                  <div class="text-chalk mt-2 space-y-2">
+                    {offer.removedReason && (
+                      <p>
+                        {t.removedReason} {reportT.reasons[offer.removedReason]}
+                      </p>
+                    )}
+                    <p>
+                      <a href="/zasady" class:list={INLINE_LINK}>
+                        {t.rulesLink}
+                      </a>
+                    </p>
+                  </div>
+                )}
+              </StatusLine>
+              {offer.moderation === "operator_hidden" && offer.state !== "removed" && (
+                <StatusLine tone="attention">
+                  <p>{t.operatorHidden}</p>
+                </StatusLine>
+              )}
+              {offer.moderation === "reports_pending" && active(offer) && (
+                <StatusLine tone="attention">
+                  <p>{t.reportsPending}</p>
+                </StatusLine>
+              )}
+              {offer.requestEnded && offer.details === null && offer.moderation !== "operator_hidden" && (
+                <p class="text-ash">{t.ended}</p>
+              )}
+            </div>
+
+            {offer.details !== null && (
+              <div class="mt-4">
+                <p class="font-bold">{t.detailsTitle}</p>
+                <p class="mt-1 leading-relaxed break-words">{offer.details}</p>
+                {offer.detailsUntil && (
+                  <p class:list={HINT}>{format(t.detailsUntil, { date: formatDate(locale, offer.detailsUntil) })}</p>
+                )}
+                <p class="mt-3 leading-relaxed">
+                  {t.safety}{" "}
+                  <a href="/zasady#bezpieczne-spotkanie" class:list={INLINE_LINK}>
+                    {t.safetyLink}
+                  </a>
+                </p>
+              </div>
+            )}
+
+            {active(offer) && (
+              <form method="post" action="/api/pomoc/wycofaj" class="mt-4">
+                <input type="hidden" name="id" value={offer.requestId} />
+                <button
+                  type="submit"
+                  aria-describedby={offer.state === "accepted" ? `my-offer-${offer.requestId}-resign-hint` : undefined}
+                  class:list={cn(SMALL_BUTTON, "btn-secondary cursor-pointer")}
+                >
+                  {offer.state === "accepted" ? t.resign : t.withdraw}
+                </button>
+                {offer.state === "accepted" && (
+                  <p id={`my-offer-${offer.requestId}-resign-hint`} class:list={HINT}>
+                    {t.resignHint}
+                  </p>
+                )}
+              </form>
+            )}
+
+            {active(offer) && (
+              <div class="mt-4">
+                {offer.reported ? (
+                  <StatusLine tone="neutral">
+                    <p>{reportT.form.reported}</p>
+                  </StatusLine>
+                ) : (
+                  <ReportForm
+                    action="/api/pomoc/zglos"
+                    kind="help_request"
+                    itemId={offer.requestId}
+                    label={skillNames.get(offer.skillSlug) ?? offer.skillSlug}
+                    scope="my-offer"
+                  />
+                )}
+              </div>
+            )}
+          </article>
+        </li>
+      ))}
+    </ul>
+  )}
+</section>

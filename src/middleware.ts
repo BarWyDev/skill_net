@@ -28,6 +28,8 @@ const PROTECTED_ROUTES = [
   "/profil",
   "/kursy",
   "/api/kursy",
+  "/pomoc",
+  "/api/pomoc",
   "/koordynator",
   "/api/koordynator",
   "/zgoda",

@@ -1,0 +1,219 @@
+---
+// "Prośby w okolicy": open requests in the viewer's 3×3 block for skills the viewer holds, on one
+// small map and in a list. A row never shows the person asking, the details, a count of offers or
+// a creation date. Plain form POSTs to /api/pomoc/*.
+import StatusLine from "@/components/StatusLine.astro";
+import { CoursesMap } from "@/components/courses/CoursesMap";
+import ReportForm from "@/components/courses/ReportForm.astro";
+import { COURSE_TEXT_BOUNDS } from "@/lib/course-text";
+import { format, formatDate } from "@/lib/i18n/format";
+import { help } from "@/lib/i18n/messages/help";
+import { reports } from "@/lib/i18n/messages/reports";
+import { INLINE_LINK, SECTION_TITLE } from "@/lib/site-styles";
+import { cn } from "@/lib/utils";
+import type { CourseAreaDTO, NearbyHelpRequestDTO } from "@/types";
+import type { Polygon } from "geojson";
+
+interface Props {
+  requests: NearbyHelpRequestDTO[];
+  area: CourseAreaDTO;
+  /** Every skill name by slug, in the request's language. */
+  skillNames: Map<string, string>;
+  /** Every category name by slug, in the request's language. */
+  categoryNames: Map<string, string>;
+}
+
+const { requests, area, skillNames, categoryNames } = Astro.props;
+const { locale } = Astro.locals;
+const t = help[locale].nearby;
+const reportT = reports[locale].form;
+
+// One letter per square, in the RPC order (square, then end, then id), so the rows of one square
+// sit together and share its letter.
+const squares: { letter: string; cell: Polygon }[] = [];
+const letters = new Map<string, string>();
+for (const request of requests) {
+  const key = JSON.stringify(request.cell.coordinates);
+  if (!letters.has(key)) {
+    const letter = String.fromCharCode(65 + squares.length);
+    letters.set(key, letter);
+    squares.push({ letter, cell: request.cell });
+  }
+}
+const letterOf = (request: NearbyHelpRequestDTO) => letters.get(JSON.stringify(request.cell.coordinates)) ?? "";
+
+// offer_help refuses a waiting or accepted offer (already offered) and a dismissed or removed one
+// (closed); a helper who withdrew or resigned may offer again.
+const hasOffer = (r: NearbyHelpRequestDTO) => r.offerState === "waiting" || r.offerState === "accepted";
+const offerClosed = (r: NearbyHelpRequestDTO) => r.offerState === "dismissed" || r.offerState === "removed";
+
+const eligibleOn = area.eligibleOn ? formatDate(locale, area.eligibleOn) : null;
+const FIELD = "field block w-full px-3 text-lg";
+const HINT = "text-ash mt-2 text-[0.9375rem] leading-relaxed";
+const SMALL_BUTTON = "inline-flex min-h-11 items-center justify-center px-4 font-bold";
+const SUMMARY = cn(SMALL_BUTTON, "btn-primary cursor-pointer");
+---
+
+<section aria-labelledby="nearby-help-title">
+  <h2 id="nearby-help-title" class:list={SECTION_TITLE}>
+    {t.title}
+  </h2>
+
+  {area.eligibility === "ok" && area.block ? (
+    <>
+      <p class="text-ash mt-4 leading-relaxed">{t.lead}</p>
+
+      {requests.length > 0 && (
+        <div class="mt-6">
+          <CoursesMap
+            client:only="react"
+            block={area.block}
+            squares={squares}
+            zoomInTitle={t.zoomIn}
+            zoomOutTitle={t.zoomOut}
+          >
+            <p slot="fallback" class="text-ash">
+              {t.mapLoading}
+            </p>
+          </CoursesMap>
+          <p class="text-ash mt-2 text-[0.9375rem] leading-relaxed">{t.mapLegend}</p>
+        </div>
+      )}
+
+      {requests.length === 0 ? (
+        <div class="mt-8 space-y-2 leading-relaxed">
+          <p>{t.none}</p>
+          <p>
+            {t.skillsBefore}{" "}
+            <a href="/profil" class:list={INLINE_LINK}>
+              {t.skillsLink}
+            </a>
+          </p>
+        </div>
+      ) : (
+        <ul class="mt-8 space-y-8">
+          {requests.map((request) => (
+            <li>
+              <article aria-labelledby={`nearby-help-${request.id}-title`} class="border-seam border-t pt-6">
+                <div class="flex gap-4">
+                  <span
+                    class="border-signal inline-flex size-9 shrink-0 items-center justify-center border font-bold"
+                    title={format(t.squareTitle, { letter: letterOf(request) })}
+                  >
+                    <span class="sr-only">{t.square}</span>
+                    {letterOf(request)}
+                  </span>
+                  <div class="min-w-0">
+                    <h3 id={`nearby-help-${request.id}-title`} class="text-xl font-bold break-words">
+                      {skillNames.get(request.skillSlug) ?? request.skillSlug}
+                    </h3>
+                    <p class="text-ash mt-1">
+                      {categoryNames.get(request.categorySlug) ?? request.categorySlug} ·{" "}
+                      {format(t.openUntil, { date: formatDate(locale, request.expiresOn) })}
+                    </p>
+                  </div>
+                </div>
+
+                <p class="mt-4 leading-relaxed break-words">{request.description}</p>
+
+                <div class="mt-4">
+                  {hasOffer(request) ? (
+                    <StatusLine tone="done">
+                      <p>{t.offered}</p>
+                    </StatusLine>
+                  ) : offerClosed(request) ? (
+                    <StatusLine tone="neutral">
+                      <p>{t.offerClosed}</p>
+                    </StatusLine>
+                  ) : (
+                    <details>
+                      <summary class:list={SUMMARY}>{t.offer}</summary>
+                      <form method="post" action="/api/pomoc/oferuj" class="mt-4 space-y-4">
+                        <input type="hidden" name="id" value={request.id} />
+                        <div>
+                          <label for={`offer-${request.id}-note`} class="mb-2 block font-bold">
+                            {t.note} <span class="text-ash font-normal">{t.optional}</span>
+                          </label>
+                          <textarea
+                            id={`offer-${request.id}-note`}
+                            name="note"
+                            maxlength={COURSE_TEXT_BOUNDS.offer_note.max}
+                            rows="2"
+                            aria-describedby={`offer-${request.id}-note-hint`}
+                            class:list={cn(FIELD, "resize-y py-3 leading-relaxed")}
+                          ></textarea>
+                          <p id={`offer-${request.id}-note-hint`} class:list={HINT}>
+                            {format(t.noteHint, { max: COURSE_TEXT_BOUNDS.offer_note.max })}
+                          </p>
+                        </div>
+                        <button type="submit" class:list={cn(SMALL_BUTTON, "btn-primary cursor-pointer")}>
+                          {t.submit}
+                        </button>
+                      </form>
+                    </details>
+                  )}
+                </div>
+
+                <div class="mt-4">
+                  {request.reported ? (
+                    <StatusLine tone="neutral">
+                      <p>{reportT.reported}</p>
+                    </StatusLine>
+                  ) : (
+                    <ReportForm
+                      action="/api/pomoc/zglos"
+                      kind="help_request"
+                      itemId={request.id}
+                      label={skillNames.get(request.skillSlug) ?? request.skillSlug}
+                      scope="nearby"
+                    />
+                  )}
+                </div>
+              </article>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  ) : (
+    <p class="mt-4 leading-relaxed">
+      {area.eligibility === "no_location" ? (
+        <>
+          {t.needLocationBefore}{" "}
+          <a href="/profil" class:list={INLINE_LINK}>
+            {t.needLocationLink}
+          </a>
+          {t.needLocationAfter}
+        </>
+      ) : area.eligibility === "recent_move" ? (
+        <>
+          {t.recentMove} {eligibleOn ? format(t.seeFrom, { date: eligibleOn }) : t.seeAfterMove}
+        </>
+      ) : area.eligibility === "too_new" ? (
+        <>
+          {t.tooNew} {eligibleOn ? format(t.tooNewFrom, { date: eligibleOn }) : ""}
+        </>
+      ) : area.eligibility === "unconfirmed" ? (
+        t.unconfirmed
+      ) : (
+        <>
+          {t.needConsentBefore}{" "}
+          <a href="/zgoda" class:list={INLINE_LINK}>
+            {t.needConsentLink}
+          </a>
+          {t.needConsentAfter}
+        </>
+      )}
+    </p>
+  )}
+</section>
+
+<style>
+  /* No marker triangle: the summary reads as a button. */
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+</style>
