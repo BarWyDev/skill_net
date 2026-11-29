@@ -488,72 +488,72 @@ The notice describes reports, the app starts sending the consent version publish
 
 #### Automated
 
-- [ ] 1.1 The migration applies on a clean database: `npx supabase db reset`
-- [ ] 1.2 Database suites pass, including the new one and the unchanged grants suite: `npm run test:db`
-- [ ] 1.3 Types are current: `npm run db:types` leaves no diff after the commit
-- [ ] 1.4 Type checking passes with the app unchanged: `npx astro check`
-- [ ] 1.5 Linting passes: `npm run lint`
+- [x] 1.1 The migration applies on a clean database: `npx supabase db reset` — 056f213
+- [x] 1.2 Database suites pass, including the new one and the unchanged grants suite: `npm run test:db` — 056f213
+- [x] 1.3 Types are current: `npm run db:types` leaves no diff after the commit — 056f213
+- [x] 1.4 Type checking passes with the app unchanged: `npx astro check` — 056f213
+- [x] 1.5 Linting passes: `npm run lint` — 056f213
 
 #### Manual
 
-- [ ] 1.6 In local Studio, `operator_list_content_reports()` runs as the SQL editor's role and returns no rows on a fresh database
-- [ ] 1.7 A report sent with `report_content` from a test resident's session appears in that list with the snapshot
-- [ ] 1.8 The migration is pushed to staging and S-22's branch state was checked first
+- [x] 1.6 In local Studio, `operator_list_content_reports()` runs as the SQL editor's role and returns no rows on a fresh database — 056f213
+- [x] 1.7 A report sent with `report_content` from a test resident's session appears in that list with the snapshot — 056f213
+- [x] 1.8 The migration is pushed to staging and S-22's branch state was checked first — 056f213
 
 ### Phase 2: Community rules page
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass, including the catalogue test for `rules.ts` and the consent gate test: `npm run test:unit`
-- [ ] 2.2 Type checking passes: `npx astro check`
-- [ ] 2.3 Linting passes: `npm run lint`
-- [ ] 2.4 The build passes: `npm run build`
-- [ ] 2.5 Smoke passes against the preview with `ENABLED_LOCALES=pl,en,uk`: `npm run smoke`
+- [x] 2.1 Unit tests pass, including the catalogue test for `rules.ts` and the consent gate test: `npm run test:unit` — 9432e1b
+- [x] 2.2 Type checking passes: `npx astro check` — 9432e1b
+- [x] 2.3 Linting passes: `npm run lint` — 9432e1b
+- [x] 2.4 The build passes: `npm run build` — 9432e1b
+- [x] 2.5 Smoke passes against the preview with `ENABLED_LOCALES=pl,en,uk`: `npm run smoke` — 9432e1b
 
 #### Manual
 
-- [ ] 2.6 `/zasady` reads well in Polish, English and Ukrainian at phone width and at computer width
-- [ ] 2.7 The footer shows both links on the landing page, `/mapa`, `/kursy` and `/zgoda`
-- [ ] 2.8 A resident held at `/zgoda` can open `/zasady` and come back
-- [ ] 2.9 The owner has read the Polish rules and accepts the wording
+- [x] 2.6 `/zasady` reads well in Polish, English and Ukrainian at phone width and at computer width — 9432e1b
+- [x] 2.7 The footer shows both links on the landing page, `/mapa`, `/kursy` and `/zgoda` — 9432e1b
+- [x] 2.8 A resident held at `/zgoda` can open `/zasady` and come back — 9432e1b
+- [x] 2.9 The owner has read the Polish rules and accepts the wording — 9432e1b
 
 ### Phase 3: Reporting in the app
 
 #### Automated
 
-- [ ] 3.1 Unit tests pass, including the reason list against the migration and the note rule: `npm run test:unit`
-- [ ] 3.2 Type checking passes: `npx astro check`
-- [ ] 3.3 Linting passes: `npm run lint`
-- [ ] 3.4 The build passes: `npm run build`
-- [ ] 3.5 Database suites still pass: `npm run test:db`
-- [ ] 3.6 Smoke passes against the preview: `npm run smoke`
+- [x] 3.1 Unit tests pass, including the reason list against the migration and the note rule: `npm run test:unit` — 6625187
+- [x] 3.2 Type checking passes: `npx astro check` — 6625187
+- [x] 3.3 Linting passes: `npm run lint` — 6625187
+- [x] 3.4 The build passes: `npm run build` — 6625187
+- [x] 3.5 Database suites still pass: `npm run test:db` — 6625187
+- [x] 3.6 Smoke passes against the preview: `npm run smoke` — 6625187
 
 #### Manual
 
-- [ ] 3.7 Locally, a neighbour reports a course and the row reads "Zgłoszone"
-- [ ] 3.8 The third report removes the course from the fourth neighbour's list, and the organiser sees the pending state with the reasons and no note
-- [ ] 3.9 A resident signed up reports from "Moje zapisy", and keeps the meeting details while the course is pending
-- [ ] 3.10 After `operator_hide_content` the organiser sees the reason and the link to the rules, the sign-up loses the meeting details, and an edit shows "corrected, waiting"
-- [ ] 3.11 After `operator_restore_content` the course is back, and three further reports do not hide it
-- [ ] 3.12 "Inny powód" with an empty note, a note with a phone number, and a sixth report in a day each show their own message
-- [ ] 3.13 The form and every state read correctly in English and Ukrainian, at phone width
+- [x] 3.7 Locally, a neighbour reports a course and the row reads "Zgłoszone" — 6625187
+- [x] 3.8 The third report removes the course from the fourth neighbour's list, and the organiser sees the pending state with the reasons and no note — 6625187
+- [x] 3.9 A resident signed up reports from "Moje zapisy", and keeps the meeting details while the course is pending — 6625187
+- [x] 3.10 After `operator_hide_content` the organiser sees the reason and the link to the rules, the sign-up loses the meeting details, and an edit shows "corrected, waiting" — 6625187
+- [x] 3.11 After `operator_restore_content` the course is back, and three further reports do not hide it — 6625187
+- [x] 3.12 "Inny powód" with an empty note, a note with a phone number, and a sixth report in a day each show their own message — 6625187
+- [x] 3.13 The form and every state read correctly in English and Ukrainian, at phone width — 6625187
 
 ### Phase 4: Privacy notice, consent version and operator instructions
 
 #### Automated
 
-- [ ] 4.1 Unit tests pass, including the pinned hashes for the new version: `npm run test:unit`
-- [ ] 4.2 Type checking passes: `npx astro check`
-- [ ] 4.3 Linting passes: `npm run lint`
-- [ ] 4.4 The build passes: `npm run build`
-- [ ] 4.5 Database suites pass: `npm run test:db`
-- [ ] 4.6 Smoke passes against the preview, including the privacy notice check: `npm run smoke`
-- [ ] 4.7 The course-material guard passes: `scripts/check-no-course-material.sh`
+- [x] 4.1 Unit tests pass, including the pinned hashes for the new version: `npm run test:unit` — 9c44cae
+- [x] 4.2 Type checking passes: `npx astro check` — 9c44cae
+- [x] 4.3 Linting passes: `npm run lint` — 9c44cae
+- [x] 4.4 The build passes: `npm run build` — 9c44cae
+- [x] 4.5 Database suites pass: `npm run test:db` — 9c44cae
+- [x] 4.6 Smoke passes against the preview, including the privacy notice check: `npm run smoke` — 9c44cae
+- [x] 4.7 The course-material guard passes: `scripts/check-no-course-material.sh` — 9c44cae
 
 #### Manual
 
-- [ ] 4.8 The owner has read the new Polish paragraphs of `/prywatnosc` and accepts them
-- [ ] 4.9 `/prywatnosc` shows the new version date, and the translations show the Polish original below
+- [x] 4.8 The owner has read the new Polish paragraphs of `/prywatnosc` and accepts them — 9c44cae
+- [x] 4.9 `/prywatnosc` shows the new version date, and the translations show the Polish original below — 9c44cae
 - [ ] 4.10 On staging, an existing test account is sent to `/zgoda` once after the merge; a new Admin API account carries the new `consent_version`
 - [ ] 4.11 Staging walk: three residents report one course; it disappears for a fourth neighbour; the organiser sees why; the operator restores it by following the README only
 - [ ] 4.12 Staging walk: the operator hides a course; the organiser corrects it; the operator sees it as corrected and restores it

@@ -24,6 +24,7 @@ export const pl = {
   },
   footer: {
     privacy: "Prywatność i przetwarzanie danych",
+    rules: "Zasady społeczności",
   },
   languageSwitch: {
     /** The accessible name of the switcher's navigation. */
@@ -54,6 +55,7 @@ export const en: CommonMessages = {
   },
   footer: {
     privacy: "Privacy and data processing",
+    rules: "Community rules",
   },
   languageSwitch: {
     label: "Language",
@@ -81,6 +83,7 @@ export const uk: CommonMessages = {
   },
   footer: {
     privacy: "Приватність і обробка даних",
+    rules: "Правила спільноти",
   },
   languageSwitch: {
     label: "Мова",

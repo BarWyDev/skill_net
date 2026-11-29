@@ -1,0 +1,36 @@
+---
+import PageShell from "@/components/PageShell.astro";
+import { rules } from "@/lib/i18n/messages/rules";
+import { SECTION_TITLE } from "@/lib/site-styles";
+
+// Public page: the community rules and the advice on meeting a stranger safely (roadmap S-23).
+// It renders per user (SiteHeader) and passes the auth middleware, so it is never cached as
+// `public` (context/foundation/lessons.md). The section ids are stable: other pages link to them.
+Astro.response.headers.set("Cache-Control", "private");
+
+const t = rules[Astro.locals.locale];
+const sections = [
+  { id: "zasady", ...t.rules, intro: undefined },
+  { id: "bezpieczne-spotkanie", ...t.safety },
+  { id: "zglaszanie", ...t.reporting, intro: undefined },
+  { id: "operator", ...t.operator, intro: undefined },
+];
+---
+
+<PageShell title={t.title} description={t.description} heading={t.heading}>
+  <!-- Running text on the 42rem column, in the style of the privacy notice. -->
+  <div class="leading-relaxed [&_h2]:mb-4 [&_li]:ml-5 [&_li]:list-[square] [&_section]:mt-12 [&_ul]:space-y-2">
+    <p>{t.intro}</p>
+    {sections.map((section) => (
+      <section id={section.id} class="scroll-mt-6">
+        <h2 class:list={SECTION_TITLE}>{section.heading}</h2>
+        {section.intro && <p class="mb-3">{section.intro}</p>}
+        <ul>
+          {section.items.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</PageShell>

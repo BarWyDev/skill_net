@@ -18,6 +18,12 @@ const WORDING: Record<string, { notice: string; consent: string }> = {
     notice: "467eede698307a86377fff8bdaaae4554856c8cfc8ae69e96be2a3cd585d8eb7",
     consent: "49c341a315a565353ee3fe56757af21ea156056e4e0686e17838696abe46a153",
   },
+  // The notice describes content reports (content-reports-and-rules); the consent sentence is the
+  // one of 2026-10-21.
+  "2026-11-29": {
+    notice: "5bd6d89fe737fd9331b76094b4bbeb6a1a92f0d92295d1daf8183013a808d3d5",
+    consent: "49c341a315a565353ee3fe56757af21ea156056e4e0686e17838696abe46a153",
+  },
 };
 
 test("the Polish privacy notice and consent sentence are the ones of the current consent version", () => {

@@ -1,5 +1,5 @@
 // Neighbour courses (roadmap S-19): the page, its three sections, the course form, and every
-// message the course endpoints send back. The keys of `errors` and `hidden` are the codes the
+// message the course endpoints send back. The report form and its messages are in reports.ts. The keys of `errors` and `hidden` are the codes the
 // database raises and the text rule returns (src/lib/course-text.ts). Polish is the shape; `en` and
 // `uk` are typed as it. Relative imports only, so `node:test` loads it.
 //
@@ -60,6 +60,8 @@ export const pl = {
     generic: "Nie udało się zapisać zmian w kursie. Spróbuj ponownie.",
   },
   hidden: {
+    operator_hidden: "Ukryty przez operatora: kurs łamie zasady społeczności. Sąsiedzi go nie widzą.",
+    reports_pending: "Ukryty do wyjaśnienia: sąsiedzi zgłosili ten kurs i czeka on na decyzję operatora.",
     closed: "Zamknięty: sąsiedzi go nie widzą i nie mogą się zapisać.",
     expired: "Wygasł: sąsiedzi go nie widzą. Odnów go, aby był widoczny przez kolejne 90 dni.",
     paused: "Ukryty: Twoja dostępność jest wstrzymana.",
@@ -80,6 +82,9 @@ export const pl = {
     description: "Opis",
     descriptionHint:
       "Czego się nauczymy i dla kogo jest kurs. Sąsiedzi nie zobaczą Twojego imienia, więc nie podpisuj się i nie podawaj telefonu ani adresu e-mail.",
+    /** Followed by the link `rulesLink` to /zasady. */
+    rulesNote: "Kurs musi być bezpłatny i zgodny z zasadami.",
+    rulesLink: "Zasady społeczności",
     duration: "Czas trwania",
     capacity: "Liczba miejsc",
     capacityHint: "Od 1 do {max}. Puste: bez limitu.",
@@ -97,6 +102,14 @@ export const pl = {
     signupsOf: "Zapisane osoby: {count} z {capacity}",
     visibleUntil: "Widoczny dla sąsiadów do {date}.",
     expiresOn: "Wygasa {date}.",
+    awaitingReview: "Ukryty przez operatora. Kurs został poprawiony i czeka na decyzję operatora.",
+    reportReasons: "Powody podane w zgłoszeniach:",
+    operatorReason: "Powód:",
+    /** Followed by the link `rulesLink` to /zasady. */
+    operatorAdvice: "Popraw kurs w edycji albo go usuń. Na listę wróci, gdy przywróci go operator.",
+    awaitingAdvice: "Nie musisz nic robić. Kurs wróci na listę, gdy przywróci go operator.",
+    pendingAdvice: "Jeśli kurs łamie zasady, popraw go w edycji. Operator zdecyduje, czy kurs wróci na listę.",
+    rulesLink: "Zasady społeczności",
     meetingTitle: "Szczegóły spotkania",
     meetingMissing: "Nie podano. Osoby zapisane zobaczą je, gdy dodasz je w edycji.",
     edit: "Edytuj",
@@ -128,6 +141,10 @@ export const pl = {
     title: "Moje zapisy",
     none: "Nie masz jeszcze zapisów. Gdy zapiszesz się na kurs w okolicy, tu zobaczysz miejsce i termin od organizatora.",
     unavailable: "Kurs chwilowo niedostępny. Sąsiedzi go teraz nie widzą, a Twój zapis zostaje.",
+    reportsPending:
+      "Kurs został zgłoszony i czeka na decyzję operatora. Sąsiedzi go teraz nie widzą, a Twój zapis i szczegóły spotkania zostają.",
+    operatorHidden:
+      "Operator ukrył ten kurs, bo łamał zasady społeczności. Szczegóły spotkania nie są już widoczne. Twój zapis zostaje, dopóki się nie wypiszesz.",
     meetingTitle: "Szczegóły spotkania",
     meetingMissing: "Organizator jeszcze nie podał szczegółów.",
     withdraw: "Wypisz się",
@@ -219,6 +236,8 @@ export const en: CourseMessages = {
     generic: "The changes to the course could not be saved. Try again.",
   },
   hidden: {
+    operator_hidden: "Hidden by the operator: the course breaks the community rules. Neighbours do not see it.",
+    reports_pending: "Hidden for now: neighbours reported this course and it waits for the operator’s decision.",
     closed: "Closed: neighbours do not see it and cannot sign up.",
     expired: "Expired: neighbours do not see it. Renew it to make it visible for another 90 days.",
     paused: "Hidden: your availability is paused.",
@@ -239,6 +258,8 @@ export const en: CourseMessages = {
     description: "Description",
     descriptionHint:
       "What we will learn and who the course is for. Neighbours will not see your name, so do not sign it and do not give a phone number or an email address.",
+    rulesNote: "A course must be free and follow the rules.",
+    rulesLink: "Community rules",
     duration: "Duration",
     capacity: "Number of places",
     capacityHint: "1 to {max}. Empty: no limit.",
@@ -256,6 +277,15 @@ export const en: CourseMessages = {
     signupsOf: "People signed up: {count} of {capacity}",
     visibleUntil: "Visible to neighbours until {date}.",
     expiresOn: "Expires on {date}.",
+    awaitingReview: "Hidden by the operator. The course was corrected and waits for the operator’s decision.",
+    reportReasons: "Reasons given in the reports:",
+    operatorReason: "Reason:",
+    operatorAdvice:
+      "Correct the course by editing it, or delete it. It returns to the list once the operator restores it.",
+    awaitingAdvice: "You do not need to do anything. The course returns to the list once the operator restores it.",
+    pendingAdvice:
+      "If the course breaks the rules, correct it by editing it. The operator decides whether it returns to the list.",
+    rulesLink: "Community rules",
     meetingTitle: "Meeting details",
     meetingMissing: "Not given. People signed up will see them once you add them by editing the course.",
     edit: "Edit",
@@ -287,6 +317,10 @@ export const en: CourseMessages = {
     title: "My sign-ups",
     none: "You have no sign-ups yet. When you sign up for a course nearby, you will see the organiser’s place and time here.",
     unavailable: "The course is temporarily unavailable. Neighbours do not see it now, and your sign-up stays.",
+    reportsPending:
+      "The course was reported and waits for the operator’s decision. Neighbours do not see it now, and your sign-up and the meeting details stay.",
+    operatorHidden:
+      "The operator hid this course because it broke the community rules. The meeting details are no longer shown. Your sign-up stays until you withdraw.",
     meetingTitle: "Meeting details",
     meetingMissing: "The organiser has not given the details yet.",
     withdraw: "Withdraw",
@@ -376,6 +410,8 @@ export const uk: CourseMessages = {
     generic: "Не вдалося зберегти зміни в курсі. Спробуйте ще раз.",
   },
   hidden: {
+    operator_hidden: "Прихований оператором: курс порушує правила спільноти. Сусіди його не бачать.",
+    reports_pending: "Прихований до з’ясування: сусіди поскаржилися на цей курс, і він чекає на рішення оператора.",
     closed: "Закритий: сусіди його не бачать і не можуть записатися.",
     expired: "Термін минув: сусіди його не бачать. Поновіть його, щоб він був видимий ще 90 днів.",
     paused: "Прихований: вашу доступність призупинено.",
@@ -396,6 +432,8 @@ export const uk: CourseMessages = {
     description: "Опис",
     descriptionHint:
       "Чого ми навчимося і для кого цей курс. Сусіди не побачать вашого імені, тому не підписуйтеся і не вказуйте номера телефону чи електронної адреси.",
+    rulesNote: "Курс має бути безплатним і відповідати правилам.",
+    rulesLink: "Правила спільноти",
     duration: "Тривалість",
     capacity: "Кількість місць",
     capacityHint: "Від 1 до {max}. Порожньо: без обмеження.",
@@ -413,6 +451,15 @@ export const uk: CourseMessages = {
     signupsOf: "Записано людей: {count} з {capacity}",
     visibleUntil: "Видимий для сусідів до {date}.",
     expiresOn: "Термін минає {date}.",
+    awaitingReview: "Прихований оператором. Курс виправлено, і він чекає на рішення оператора.",
+    reportReasons: "Причини, вказані у скаргах:",
+    operatorReason: "Причина:",
+    operatorAdvice:
+      "Виправте курс під час редагування або видаліть його. Він повернеться до списку, коли його відновить оператор.",
+    awaitingAdvice: "Вам не потрібно нічого робити. Курс повернеться до списку, коли його відновить оператор.",
+    pendingAdvice:
+      "Якщо курс порушує правила, виправте його під час редагування. Оператор вирішить, чи курс повернеться до списку.",
+    rulesLink: "Правила спільноти",
     meetingTitle: "Деталі зустрічі",
     meetingMissing: "Не вказано. Записані люди побачать їх, коли ви додасте їх під час редагування.",
     edit: "Редагувати",
@@ -444,6 +491,10 @@ export const uk: CourseMessages = {
     title: "Мої записи",
     none: "У вас ще немає записів. Коли ви запишетеся на курс поблизу, тут побачите місце і час від організатора.",
     unavailable: "Курс тимчасово недоступний. Сусіди його зараз не бачать, а ваш запис зберігається.",
+    reportsPending:
+      "На курс поскаржилися, і він чекає на рішення оператора. Сусіди його зараз не бачать, а ваш запис і деталі зустрічі зберігаються.",
+    operatorHidden:
+      "Оператор приховав цей курс, бо він порушував правила спільноти. Деталі зустрічі більше не показуються. Ваш запис зберігається, доки ви не випишетеся.",
     meetingTitle: "Деталі зустрічі",
     meetingMissing: "Організатор ще не вказав деталей.",
     withdraw: "Виписатися",

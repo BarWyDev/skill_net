@@ -1,6 +1,7 @@
 // Shared entity and DTO types for the page, the API and the React islands.
 
 import type { Polygon } from "geojson";
+import type { ReportReason } from "@/lib/report-reasons";
 
 export type SkillLevel = 1 | 2 | 3;
 export type LocationSource = "postcode" | "pin";
@@ -215,9 +216,22 @@ export interface DensityCellDTO {
   band: DensityBand;
 }
 
-/** Why a course is hidden from every neighbour, in the order the database checks (S-17). */
+/** Where a reported course stands: hidden by the operator, or hidden until the operator decides (S-23). */
+export type CourseModeration = "operator_hidden" | "reports_pending";
+
+/**
+ * Why a course is hidden from every neighbour, in the order the database checks (S-17). The two
+ * moderation states come first (S-23).
+ */
 export type CourseHiddenReason =
-  "closed" | "expired" | "paused" | "skill_removed" | "no_location" | "recent_move" | "square_hidden";
+  | CourseModeration
+  | "closed"
+  | "expired"
+  | "paused"
+  | "skill_removed"
+  | "no_location"
+  | "recent_move"
+  | "square_hidden";
 
 /** Whether a resident may view, create and sign up for courses, or the first missing condition. */
 export type CourseEligibility = "ok" | "no_location" | "recent_move" | "too_new" | "unconfirmed" | "no_consent";
@@ -253,6 +267,15 @@ export interface MyCourseDTO extends CourseInput {
   signupCount: number;
   /** Null: visible to eligible neighbours around its square. */
   hiddenReason: CourseHiddenReason | null;
+  /** The 90 days have passed, whatever `hiddenReason` says first. */
+  isExpired: boolean;
+  /**
+   * While `reports_pending`: the distinct reasons neighbours gave. While `operator_hidden`: the
+   * operator's reason. Otherwise null. Never a note, a reporter or a count.
+   */
+  moderationReasons: ReportReason[] | null;
+  /** Hidden by the operator, and the organiser changed the text since. */
+  awaitingReview: boolean;
 }
 
 /** An open course around the viewer (S-17). Never the organiser, level, creation date or meeting details. */
@@ -268,6 +291,8 @@ export interface NearbyCourseDTO {
   isFull: boolean;
   /** The viewer has an active sign-up. */
   signedUp: boolean;
+  /** The viewer reported the course's current text. */
+  reported: boolean;
   /** The course's 2 km square. */
   cell: Polygon;
 }
@@ -280,8 +305,12 @@ export interface MyCourseSignupDTO {
   title: string;
   description: string;
   durationMinutes: number;
-  /** Null: the organiser has not given them yet. */
+  /** Null: the organiser has not given them yet, or the operator hid the course. */
   meetingDetails: string | null;
   /** False while the course is hidden from neighbours (closed, expired, paused, …). */
   available: boolean;
+  /** The viewer reported the course's current text. */
+  reported: boolean;
+  /** Null: the course is not under moderation. */
+  moderation: CourseModeration | null;
 }
