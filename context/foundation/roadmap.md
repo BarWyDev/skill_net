@@ -63,7 +63,7 @@ In a crisis, the most valuable local resource is people nearby with specific ski
 | S-20 | coordinator-area-translations   | coordinator can run the coordinator area and crisis mode in English or Ukrainian           | S-18, S-19                    | FR-021                | done        |
 | S-21 | emails-in-chosen-language       | resident can receive SkillNet's emails in the language they chose                          | S-18                          | FR-021                | proposed    |
 | S-22 | everyday-help-skills            | resident can add everyday-help skills to their profile, and they count on the map          | S-01, S-11                    | FR-022                | in-progress |
-| S-23 | content-reports-and-rules       | resident can report a course that breaks the community rules; the operator can hide it     | S-17                          | FR-023                | in-progress |
+| S-23 | content-reports-and-rules       | resident can report a course that breaks the community rules; the operator can hide it     | S-17                          | FR-023                | done        |
 | S-24 | neighbour-help-requests         | resident can ask for help tied to a skill, and matching neighbours can offer it            | S-17, S-22, S-23              | FR-024                | proposed    |
 | S-25 | help-request-notifications      | resident can get an email about a matching help request or a new offer of help             | S-21, S-24, Workers Paid plan | FR-025                | proposed    |
 | S-26 | help-confirmation-and-history   | person who asked can confirm the help; both people see it in a private history             | S-24                          | FR-026                | proposed    |
@@ -427,7 +427,7 @@ Each of these can be planned inside its consuming slice, so none of them needed 
   - ~~How many distinct reports hide an item before the operator has looked? — Owner: user. Block: no; three is the default.~~ Resolved 2026-11-28: three distinct residents with undecided reports.
   - Who reads the reports once the pilot runs, and how fast? — Owner: user. Block: no for planning; see Open Roadmap Question 16.
 - **Risk:** Sequenced before help requests because a request is the first content written by a person who may be vulnerable, and it must not ship without a way to flag abuse. A report is itself personal data (who reported what), so the privacy notice changes and a new consent version follows (Open Roadmap Question 15). Reports can also be used to silence a neighbour, so each resident's reports are limited and a hidden item is restored by the operator, never deleted automatically.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-24: Resident asks neighbours for help
 
@@ -571,3 +571,4 @@ Each of these can be planned inside its consuming slice, so none of them needed 
 - **S-18: a visitor can switch the interface between Polish, English and Ukrainian with a switcher in the header; the first visit follows the browser's language, the choice is remembered in a cookie, and the landing page, the public map, sign-in, sign-up, the confirmation pages and the error pages follow it, at the same addresses.** — Archived 2026-11-27 → `context/archive/2026-11-26-interface-language-switch/`. Lesson: —.
 - **S-19: a signed-in resident can use `/profil`, `/kursy`, `/zgoda` and `/prywatnosc` in English or Ukrainian, with skill and category names, validation messages, dates and numbers in that language; the consent and the privacy policy carry a note that they are a courtesy translation and the Polish text is binding.** — Archived 2026-11-27 → `context/archive/2026-11-27-resident-area-translations/`. Lesson: —.
 - **S-20: a coordinator can use the coordinator area and crisis mode (activation, ranked list, coverage, teams, contacts, ending a crisis) in English or Ukrainian, with crisis types, team templates and role names in that language.** — Archived 2026-11-28 → `context/archive/2026-11-27-coordinator-area-translations/`. Lesson: Astro drops the whitespace between two `{expr}` on separate lines; write `{" "}` when replacing literal text with expressions.
+- **S-23: a signed-in resident can report a course with a reason from a fixed list; a course reported by several residents is hidden until the operator decides, and the operator can hide or restore it; its organiser sees that it is hidden and why; anyone can read the community rules, which include advice on meeting a stranger safely.** — Archived 2026-11-29 → `context/archive/2026-11-28-content-reports-and-rules/`. Lesson: —.
