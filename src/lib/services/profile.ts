@@ -31,14 +31,14 @@ export function saveErrorMessage(error: { code?: string; message?: string }, loc
 
 export async function getTaxonomy(supabase: SupabaseClient): Promise<TaxonomyDTO> {
   const [categories, skills] = await Promise.all([
-    supabase.from("skill_categories").select("slug, name_pl").order("sort"),
+    supabase.from("skill_categories").select("slug, name_pl, used_in_crisis").order("sort"),
     supabase.from("skills").select("slug, category_slug, name_pl, has_level").order("category_slug").order("sort"),
   ]);
   if (categories.error) throw new Error(`getTaxonomy: ${categories.error.code}`);
   if (skills.error) throw new Error(`getTaxonomy: ${skills.error.code}`);
 
   return {
-    categories: categories.data.map((c) => ({ slug: c.slug, name: c.name_pl })),
+    categories: categories.data.map((c) => ({ slug: c.slug, name: c.name_pl, usedInCrisis: c.used_in_crisis })),
     skills: skills.data.map((s) => ({
       slug: s.slug,
       categorySlug: s.category_slug,

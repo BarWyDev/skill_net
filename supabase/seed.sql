@@ -9,7 +9,11 @@
 --   * pins lie within about 15 km of the 31-001 centroid and go through the profile trigger,
 --     so they are coarsened like real ones. The radius is uniform (not area-uniform), so the
 --     centre is denser and the S-11 density map shows all three bands;
---   * each resident has 1–4 distinct skills, with a level only where the skill has one;
+--   * each resident has 1–4 distinct crisis skills, with a level only where the skill has one.
+--     The draw skips categories that take no part in crises, so adding such a category never
+--     shifts the random() sequence and every resident keeps the same crisis skills;
+--   * about 40% also have one or two everyday-help skills (S-22), so the map's seventh filter
+--     shows squares;
 --   * about 85% declare availability (common weekly patterns plus some random grids), so the
 --     ranked list shows every badge state;
 --   * about 70% have a phone. Every number is `+48000` plus 6 digits: Polish numbering never
@@ -43,7 +47,7 @@ select
   'mieszkaniec-' || lpad(i::text, 3, '0') || '@seed.skillnet.test',
   '',
   '{"provider":"email","providers":["email"]}',
-  '{"consent_version":"2026-10-21"}',
+  '{"consent_version":"2026-11-30"}',
   now() - interval '30 days',
   now() - interval '30 days',
   now() - interval '30 days',
@@ -75,6 +79,7 @@ from seed_residents s
 cross join lateral (
   select sk.slug, sk.has_level
   from public.skills sk
+  where sk.category_slug in (select c.slug from public.skill_categories c where c.used_in_crisis)
   order by random() + 0 * s.i, sk.slug
   limit s.skill_count
 ) as k
@@ -90,7 +95,9 @@ select
   s.i,
   ('x' || substr(md5('skillnet-seed-availability-' || s.i), 1, 7))::bit(28)::integer % 100 as pattern,
   ('x' || substr(md5('skillnet-seed-grid-' || s.i), 1, 7))::bit(28)::integer as grid,
-  ('x' || substr(md5('skillnet-seed-phone-' || s.i), 1, 7))::bit(28)::integer % 10 as phone_bucket
+  ('x' || substr(md5('skillnet-seed-phone-' || s.i), 1, 7))::bit(28)::integer % 10 as phone_bucket,
+  ('x' || substr(md5('skillnet-seed-everyday-' || s.i), 1, 7))::bit(28)::integer % 100 as everyday_bucket,
+  ('x' || substr(md5('skillnet-seed-everyday-pick-' || s.i), 1, 7))::bit(28)::integer as everyday_pick
 from seed_residents s;
 
 update public.profiles p
@@ -111,6 +118,21 @@ select user_id, '+48000' || lpad(i::text, 6, '0')
 from seed_extras
 where phone_bucket < 7
 on conflict (user_id) do nothing;
+
+-- Everyday-help skills (S-22) for about 40% of residents: one skill, and for about 15% a second
+-- one (when the two picks differ). Picked from the hashes above, like availability.
+insert into public.profile_skills (user_id, skill_slug, level)
+select e.user_id, k.slug, null
+from seed_extras e
+join (
+  select sk.slug, (row_number() over (order by sk.sort))::integer - 1 as n
+  from public.skills sk
+  where sk.category_slug = 'codzienne'
+) as k
+  on k.n = e.everyday_pick % 9
+  or (e.everyday_bucket < 15 and k.n = (e.everyday_pick / 9) % 9)
+where e.everyday_bucket < 40
+on conflict (user_id, skill_slug) do nothing;
 
 -- Ready exercises around the seeded residents (crisis exercises migration). The coordinator panel
 -- starts each with one click, as an exercise: break-glass is refused and no alert is ever sent.

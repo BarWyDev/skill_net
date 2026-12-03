@@ -410,7 +410,7 @@ select set_eq(
     where p.oid = 'public.get_nearby_courses()'::regprocedure and t.mode = 't'
   $$,
   $$ values ('id'), ('skill_name'), ('category_name'), ('title'), ('description'), ('duration_minutes'),
-            ('places_left'), ('is_full'), ('signed_up'), ('cell') $$,
+            ('places_left'), ('is_full'), ('signed_up'), ('cell'), ('reported') $$,
   'nearby_has_no_organiser_column: no organiser, level, creation date or meeting details in the output'
 );
 select set_eq(
@@ -421,7 +421,7 @@ select set_eq(
     where p.oid = 'public.get_my_course_signups()'::regprocedure and t.mode = 't'
   $$,
   $$ values ('id'), ('skill_name'), ('category_name'), ('title'), ('description'), ('duration_minutes'),
-            ('meeting_details'), ('available') $$,
+            ('meeting_details'), ('available'), ('reported'), ('moderation') $$,
   'signups_have_no_square: no organiser square, which would follow a move or a square below k = 5'
 );
 

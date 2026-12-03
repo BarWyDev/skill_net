@@ -1,0 +1,99 @@
+---
+// "Zgłoś": the report form of one item (a course, a help request or an offer), folded in a
+// <details>, so it works without JS. A plain form POST to `action` (/api/kursy/zglos or
+// /api/pomoc/zglos); errors come back as a one-shot alert at the top of that page
+// (src/lib/flash.ts). The endpoint and the database check everything again.
+import { COURSE_TEXT_BOUNDS } from "@/lib/course-text";
+import { format } from "@/lib/i18n/format";
+import { reports } from "@/lib/i18n/messages/reports";
+import { REPORT_REASONS } from "@/lib/report-reasons";
+import { INLINE_LINK, NAV_LINK } from "@/lib/site-styles";
+import { cn } from "@/lib/utils";
+import type { ReportKind } from "@/lib/validation/reports";
+
+interface Props {
+  action: "/api/kursy/zglos" | "/api/pomoc/zglos";
+  kind: ReportKind;
+  itemId: string;
+  /** Read after the summary by a screen reader, so "Zgłoś" says what it reports. */
+  label: string;
+  /** The section the form sits in: an item can be in two, and ids must stay unique on the page. */
+  scope: string;
+}
+
+const { action, kind, itemId, label, scope } = Astro.props;
+const { locale } = Astro.locals;
+const t = reports[locale];
+const id = (name: string) => `report-${scope}-${itemId}-${name}`;
+
+const FIELD = "field block w-full px-3 text-lg";
+const HINT = "text-ash mt-2 text-[0.9375rem] leading-relaxed";
+const SMALL_BUTTON = "inline-flex min-h-11 items-center justify-center px-4 font-bold";
+---
+
+<details>
+  <summary class:list={cn(NAV_LINK, "cursor-pointer underline")}>
+    {t.form.summary}
+    <span class="sr-only">: {label}</span>
+  </summary>
+  <form method="post" action={action} class="mt-4 space-y-6">
+    <input type="hidden" name="id" value={itemId} />
+    {kind !== "course" && <input type="hidden" name="kind" value={kind} />}
+
+    <div>
+      <label for={id("reason")} class="mb-2 block font-bold">
+        {t.form.reason}
+      </label>
+      <select
+        id={id("reason")}
+        name="reason"
+        required
+        class:list={cn(FIELD, "[&>option]:bg-graphite h-12 cursor-pointer scheme-dark")}
+      >
+        <option value="" disabled selected>
+          {t.form.choose}
+        </option>
+        {REPORT_REASONS.map((reason) => (
+          <option value={reason}>{t.reasons[reason]}</option>
+        ))}
+      </select>
+    </div>
+
+    <div>
+      <label for={id("note")} class="mb-2 block font-bold">
+        {t.form.note} <span class="text-ash font-normal">{t.form.optional}</span>
+      </label>
+      <textarea
+        id={id("note")}
+        name="note"
+        maxlength={COURSE_TEXT_BOUNDS.report_note.max}
+        rows="3"
+        aria-describedby={id("note-hint")}
+        class:list={cn(FIELD, "resize-y py-3 leading-relaxed")}
+      ></textarea>
+      <p id={id("note-hint")} class:list={HINT}>
+        {format(t.form.hint[kind], { max: COURSE_TEXT_BOUNDS.report_note.max })}
+      </p>
+      <p class:list={HINT}>
+        {t.form.rulesNote}{" "}
+        <a href="/zasady" class:list={INLINE_LINK}>
+          {t.form.rulesLink}
+        </a>
+      </p>
+    </div>
+
+    <button type="submit" class:list={cn(SMALL_BUTTON, "btn-secondary cursor-pointer")}>
+      {t.form.submit}
+    </button>
+  </form>
+</details>
+
+<style>
+  /* No marker triangle: the summary reads as a link. */
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+</style>

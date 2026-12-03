@@ -29,6 +29,7 @@ if (!supabase) {
     categories = (await getTaxonomy(supabase)).categories.map((category) => ({
       slug: category.slug,
       name: categoryName(locale, category.slug, category.name),
+      usedInCrisis: category.usedInCrisis,
     }));
   } catch {
     loadError = t.loadFailed;

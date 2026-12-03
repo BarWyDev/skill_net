@@ -45,7 +45,13 @@ from (
   from generate_series(1, 20000) as i
 ) as g
 cross join lateral (
-  select sk.slug, sk.has_level from public.skills sk order by random() + 0 * g.i, sk.slug limit g.n
+  -- Crisis categories only, so a category that takes no part in crises (S-22) never shifts the
+  -- random() sequence and the baseline stays comparable.
+  select sk.slug, sk.has_level
+  from public.skills sk
+  where sk.category_slug in (select c.slug from public.skill_categories c where c.used_in_crisis)
+  order by random() + 0 * g.i, sk.slug
+  limit g.n
 ) as k;
 
 -- The fake coordinator.
@@ -68,7 +74,7 @@ select set_config(
 );
 
 -- 1. Timing: the psql `Time:` line under this call is the number to record.
-select public.activate_crisis('awaria-pradu', 'postcode', '31-001', null, null, 20) as timed_crisis;
+select public.activate_crisis('awaria-pradu', 'postcode', '31-001', null, null, 20, 'Pomiar wydajności aktywacji kryzysu') as timed_crisis;
 
 reset role;
 
@@ -89,7 +95,7 @@ select set_config(
   true
 );
 
-select public.activate_crisis('awaria-pradu', 'postcode', '31-001', null, null, 20) as explained_crisis;
+select public.activate_crisis('awaria-pradu', 'postcode', '31-001', null, null, 20, 'Pomiar wydajności aktywacji kryzysu') as explained_crisis;
 
 reset role;
 set client_min_messages = notice;

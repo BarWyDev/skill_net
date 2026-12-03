@@ -1,0 +1,267 @@
+---
+// "Moje prośby": the person's help requests with their state and offers, and the new request form.
+// Plain form POSTs to /api/pomoc/*, so everything works without JS. A request under moderation
+// shows the reasons from the list, never a note, a reporter or a count of reports.
+import StatusLine from "@/components/StatusLine.astro";
+import HelpRequestForm, { type SkillGroup } from "@/components/help/HelpRequestForm.astro";
+import RequestOffers from "@/components/help/RequestOffers.astro";
+import { format, formatDate, plural } from "@/lib/i18n/format";
+import { help } from "@/lib/i18n/messages/help";
+import { reports } from "@/lib/i18n/messages/reports";
+import { helpHiddenReasonLabel } from "@/lib/services/help";
+import { INLINE_LINK, NAV_LINK, SECTION_TITLE, type StatusTone } from "@/lib/site-styles";
+import { cn } from "@/lib/utils";
+import type { CourseAreaDTO, HelpHiddenReason, HelpOfferForRequesterDTO, MyHelpRequestDTO } from "@/types";
+
+interface Props {
+  requests: MyHelpRequestDTO[];
+  offers: HelpOfferForRequesterDTO[];
+  area: CourseAreaDTO;
+  /** Every skill, grouped by category, for the new request form. */
+  groups: SkillGroup[];
+  /** Every skill name by slug. */
+  skillNames: Map<string, string>;
+  /** The resident paused their availability; a pause hides no request. */
+  paused: boolean;
+}
+
+const { requests, offers, area, groups, skillNames, paused } = Astro.props;
+const { locale } = Astro.locals;
+const t = help[locale].mine;
+const reasonLabels = reports[locale].reasons;
+
+// The same limit as create_help_request: requests not closed and not expired. A request under
+// moderation still counts.
+const OPEN_LIMIT = 3;
+const openCount = requests.filter((r) => !r.isClosed && !r.isExpired).length;
+
+const TONES: Record<HelpHiddenReason, StatusTone> = {
+  operator_hidden: "attention",
+  reports_pending: "attention",
+  closed: "neutral",
+  expired: "neutral",
+  no_location: "attention",
+  recent_move: "attention",
+  square_hidden: "attention",
+};
+
+const underModeration = (request: MyHelpRequestDTO) =>
+  request.hiddenReason === "operator_hidden" || request.hiddenReason === "reports_pending";
+const hasEnded = (request: MyHelpRequestDTO) => request.isClosed || request.isExpired;
+
+const offersByRequest = new Map<string, HelpOfferForRequesterDTO[]>();
+for (const offer of offers) {
+  offersByRequest.set(offer.requestId, [...(offersByRequest.get(offer.requestId) ?? []), offer]);
+}
+
+const eligibleOn = area.eligibleOn ? formatDate(locale, area.eligibleOn) : null;
+const SMALL_BUTTON = "inline-flex min-h-11 items-center justify-center px-4 font-bold";
+const SUMMARY = cn(NAV_LINK, "text-chalk cursor-pointer font-bold underline");
+const HINT = "text-ash mt-2 text-[0.9375rem] leading-relaxed";
+---
+
+<section aria-labelledby="my-help-title">
+  <h2 id="my-help-title" class:list={SECTION_TITLE}>
+    {t.title}
+  </h2>
+  <p class="text-ash mt-4 leading-relaxed">{t.lead}</p>
+  {paused && <p class="mt-4 leading-relaxed">{t.paused}</p>}
+
+  {requests.length === 0 ? (
+    <p class="text-ash mt-6 leading-relaxed">{t.none}</p>
+  ) : (
+    <ul class="mt-10 space-y-10">
+      {requests.map((request) => (
+        <li>
+          <article aria-labelledby={`help-${request.id}-title`} class="border-seam border-t pt-6">
+            <h3 id={`help-${request.id}-title`} class="text-xl font-bold break-words">
+              {skillNames.get(request.skillSlug) ?? request.skillSlug}
+            </h3>
+            <p class="mt-3 leading-relaxed break-words">{request.description}</p>
+
+            <div class="mt-4 space-y-2">
+              {request.hiddenReason === null ? (
+                <StatusLine tone="done">
+                  <p>{format(t.openUntil, { date: formatDate(locale, request.expiresOn) })}</p>
+                </StatusLine>
+              ) : (
+                <StatusLine tone={TONES[request.hiddenReason]}>
+                  <p>
+                    {request.awaitingReview
+                      ? t.awaitingReview
+                      : helpHiddenReasonLabel(request.hiddenReason, area.eligibleOn, locale)}
+                  </p>
+                  {underModeration(request) && (
+                    <div class="text-chalk mt-2 space-y-2">
+                      {request.moderationReasons && request.moderationReasons.length > 0 && (
+                        <div>
+                          <p>{request.hiddenReason === "operator_hidden" ? t.operatorReason : t.reportReasons}</p>
+                          <ul class="list-disc pl-5">
+                            {request.moderationReasons.map((reason) => (
+                              <li>{reasonLabels[reason]}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      <p>
+                        {request.awaitingReview
+                          ? t.awaitingAdvice
+                          : request.hiddenReason === "operator_hidden"
+                            ? t.operatorAdvice
+                            : t.pendingAdvice}{" "}
+                        <a href="/zasady" class:list={INLINE_LINK}>
+                          {t.rulesLink}
+                        </a>
+                      </p>
+                    </div>
+                  )}
+                  {!hasEnded(request) && (
+                    <p class="text-ash text-[0.9375rem]">
+                      {format(t.expiresOn, { date: formatDate(locale, request.expiresOn) })}
+                    </p>
+                  )}
+                </StatusLine>
+              )}
+              {request.eraseOn && (
+                <p class="text-ash">{format(t.eraseOn, { date: formatDate(locale, request.eraseOn) })}</p>
+              )}
+              {request.waitingCount > 0 && (
+                <p>{format(plural(locale, request.waitingCount, t.waiting), { count: request.waitingCount })}</p>
+              )}
+              {request.acceptedCount > 0 && (
+                <p>{format(plural(locale, request.acceptedCount, t.accepted), { count: request.acceptedCount })}</p>
+              )}
+              {request.acceptedCount > 0 && !hasEnded(request) && <p class="font-bold">{t.closeReminder}</p>}
+            </div>
+
+            <div class="mt-4">
+              <p class="font-bold">{t.detailsTitle}</p>
+              {request.details ? (
+                <p class="mt-1 leading-relaxed break-words">{request.details}</p>
+              ) : (
+                <p class="text-ash mt-1 leading-relaxed">{t.detailsMissing}</p>
+              )}
+            </div>
+
+            <RequestOffers request={request} offers={offersByRequest.get(request.id) ?? []} />
+
+            {!hasEnded(request) && (
+              <details class="mt-6">
+                <summary class:list={SUMMARY}>{t.edit}</summary>
+                <div class="mt-6">
+                  <HelpRequestForm
+                    mode="edit"
+                    request={request}
+                    skillName={skillNames.get(request.skillSlug) ?? request.skillSlug}
+                  />
+                </div>
+              </details>
+            )}
+
+            {!request.isClosed && (
+              <div class="mt-4 flex flex-wrap gap-3">
+                {!request.renewed && (
+                  <form method="post" action="/api/pomoc/odnow">
+                    <input type="hidden" name="id" value={request.id} />
+                    <button
+                      type="submit"
+                      aria-describedby={`help-${request.id}-renew-hint`}
+                      class:list={cn(SMALL_BUTTON, "btn-secondary cursor-pointer")}
+                    >
+                      {t.renew}
+                    </button>
+                  </form>
+                )}
+                {!request.isExpired && (
+                  <form method="post" action="/api/pomoc/zamknij">
+                    <input type="hidden" name="id" value={request.id} />
+                    <button
+                      type="submit"
+                      aria-describedby={`help-${request.id}-close-hint`}
+                      class:list={cn(SMALL_BUTTON, "btn-secondary cursor-pointer")}
+                    >
+                      {t.close}
+                    </button>
+                  </form>
+                )}
+              </div>
+            )}
+            {!request.isClosed && !request.renewed && (
+              <p id={`help-${request.id}-renew-hint`} class:list={HINT}>
+                {t.renewHint}
+              </p>
+            )}
+            {!hasEnded(request) && (
+              <p id={`help-${request.id}-close-hint`} class:list={HINT}>
+                {t.closeHint}
+              </p>
+            )}
+
+            <details class="mt-4">
+              <summary class:list={cn(SUMMARY, "text-alarm")}>{t.deleteSummary}</summary>
+              <form method="post" action="/api/pomoc/usun" class="mt-4">
+                <input type="hidden" name="id" value={request.id} />
+                <label class="flex min-h-11 cursor-pointer items-center gap-4">
+                  <input type="checkbox" name="confirm" value="1" required class="check" />
+                  {t.deleteConfirm}
+                </label>
+                <button type="submit" class:list={cn(SMALL_BUTTON, "btn-danger mt-4 w-full cursor-pointer sm:w-auto")}>
+                  {t.deleteSubmit}
+                </button>
+              </form>
+            </details>
+          </article>
+        </li>
+      ))}
+    </ul>
+  )}
+
+  <section aria-labelledby="new-help-title" class="border-seam mt-12 border-t pt-8">
+    <h3 id="new-help-title" class="text-xl font-bold">
+      {t.newTitle}
+    </h3>
+    <div class="mt-6">
+      {area.eligibility === "no_location" ? (
+        <p class="leading-relaxed">
+          {t.needLocationBefore}{" "}
+          <a href="/profil" class:list={INLINE_LINK}>
+            {t.needLocationLink}
+          </a>
+          {t.needLocationAfter}
+        </p>
+      ) : area.eligibility === "recent_move" ? (
+        <p class="leading-relaxed">
+          {t.recentMove} {eligibleOn ? format(t.addFrom, { date: eligibleOn }) : t.addAfterMove}
+        </p>
+      ) : area.eligibility === "too_new" ? (
+        <p class="leading-relaxed">
+          {t.tooNew} {eligibleOn ? format(t.addFrom, { date: eligibleOn }) : ""}
+        </p>
+      ) : area.eligibility === "unconfirmed" ? (
+        <p class="leading-relaxed">{t.unconfirmed}</p>
+      ) : area.eligibility === "no_consent" ? (
+        <p class="leading-relaxed">
+          {t.needConsentBefore}{" "}
+          <a href="/zgoda" class:list={INLINE_LINK}>
+            {t.needConsentLink}
+          </a>
+          {t.needConsentAfter}
+        </p>
+      ) : openCount >= OPEN_LIMIT ? (
+        <p class="leading-relaxed">{format(t.openLimit, { limit: OPEN_LIMIT })}</p>
+      ) : (
+        <HelpRequestForm mode="create" groups={groups} />
+      )}
+    </div>
+  </section>
+</section>
+
+<style>
+  /* No marker triangle: the summary reads as a link. */
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+</style>

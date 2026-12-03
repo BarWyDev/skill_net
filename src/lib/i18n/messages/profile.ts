@@ -30,6 +30,8 @@ export const pl = {
     noCrisisSkillsHint:
       "Zaznacz „Używaj w kryzysie” przy co najmniej jednej umiejętności, jeśli chcesz pomagać w kryzysach.",
     complete: "Profil kompletny",
+    everydayOnly: "Profil kompletny dla pomocy codziennej.",
+    everydayOnlyHint: "W kryzysie koordynator szuka innych umiejętności. Dodaj je, jeśli chcesz pomagać także wtedy.",
     incompleteLead: "Profil niekompletny.",
     incompleteBody: "Dodaj lokalizację i co najmniej jedną umiejętność, aby koordynator mógł Cię znaleźć.",
     noPhone: "Bez numeru telefonu nie otrzymasz alertów kryzysowych.",
@@ -74,6 +76,7 @@ export const pl = {
     chooseLevel: "Wybierz poziom.",
     useInCrisis: "Używaj w kryzysie",
     useInCrisisFor: "Używaj w kryzysie: {skill}",
+    everydayHint: "Do pomocy sąsiedzkiej na co dzień. Nie mają poziomu i nie biorą udziału w kryzysach.",
   },
   location: {
     postcodeLabel: "Kod pocztowy",
@@ -187,6 +190,8 @@ export const en: ProfileMessages = {
     noCrisisSkills: "None of your skills is used in crises, so the coordinator will not find you.",
     noCrisisSkillsHint: "Tick “Use in a crisis” for at least one skill if you want to help in crises.",
     complete: "Profile complete",
+    everydayOnly: "Profile complete for everyday help.",
+    everydayOnlyHint: "In a crisis the coordinator looks for other skills. Add them if you want to help then too.",
     incompleteLead: "Profile incomplete.",
     incompleteBody: "Add a location and at least one skill so that the coordinator can find you.",
     noPhone: "Without a phone number you will not receive crisis alerts.",
@@ -229,6 +234,7 @@ export const en: ProfileMessages = {
     chooseLevel: "Choose a level.",
     useInCrisis: "Use in a crisis",
     useInCrisisFor: "Use in a crisis: {skill}",
+    everydayHint: "For everyday help between neighbours. They have no level and take no part in crises.",
   },
   location: {
     postcodeLabel: "Postcode",
@@ -339,6 +345,8 @@ export const uk: ProfileMessages = {
     noCrisisSkillsHint:
       "Позначте «Використовувати в кризі» принаймні біля одного вміння, якщо хочете допомагати в кризах.",
     complete: "Профіль повний",
+    everydayOnly: "Профіль повний для повсякденної допомоги.",
+    everydayOnlyHint: "У кризі координатор шукає інші вміння. Додайте їх, якщо хочете допомагати й тоді.",
     incompleteLead: "Профіль неповний.",
     incompleteBody: "Додайте місце розташування і принаймні одне вміння, щоб координатор міг вас знайти.",
     noPhone: "Без номера телефону ви не отримаєте кризових сповіщень.",
@@ -381,6 +389,7 @@ export const uk: ProfileMessages = {
     chooseLevel: "Виберіть рівень.",
     useInCrisis: "Використовувати в кризі",
     useInCrisisFor: "Використовувати в кризі: {skill}",
+    everydayHint: "Для повсякденної сусідської допомоги. Вони не мають рівня і не беруть участі в кризах.",
   },
   location: {
     postcodeLabel: "Поштовий індекс",

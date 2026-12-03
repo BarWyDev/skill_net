@@ -13,6 +13,8 @@ export const pl = {
     coordinator: "Koordynator",
     map: "Mapa",
     courses: "Kursy",
+    /** The link to /pomoc; "sąsiedzka", so it is not read as help with the app. */
+    help: "Pomoc sąsiedzka",
     profile: "Mój profil",
     signOut: "Wyloguj",
     signIn: "Zaloguj się",
@@ -24,6 +26,7 @@ export const pl = {
   },
   footer: {
     privacy: "Prywatność i przetwarzanie danych",
+    rules: "Zasady społeczności",
   },
   languageSwitch: {
     /** The accessible name of the switcher's navigation. */
@@ -44,6 +47,7 @@ export const en: CommonMessages = {
     coordinator: "Coordinator",
     map: "Map",
     courses: "Courses",
+    help: "Neighbour help",
     profile: "My profile",
     signOut: "Sign out",
     signIn: "Sign in",
@@ -54,6 +58,7 @@ export const en: CommonMessages = {
   },
   footer: {
     privacy: "Privacy and data processing",
+    rules: "Community rules",
   },
   languageSwitch: {
     label: "Language",
@@ -71,6 +76,7 @@ export const uk: CommonMessages = {
     coordinator: "Координатор",
     map: "Мапа",
     courses: "Курси",
+    help: "Сусідська допомога",
     profile: "Мій профіль",
     signOut: "Вийти",
     signIn: "Увійти",
@@ -81,6 +87,7 @@ export const uk: CommonMessages = {
   },
   footer: {
     privacy: "Приватність і обробка даних",
+    rules: "Правила спільноти",
   },
   languageSwitch: {
     label: "Мова",

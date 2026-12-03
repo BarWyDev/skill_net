@@ -168,6 +168,51 @@ select public.revoke_coordinator('jan@example.com', 'operator: pilot ended');
 - History: `select e.*, u.email from public.coordinator_role_events e left join auth.users u on u.id = e.user_id order by e.occurred_at;`
 - On production, a grant or revoke is a production data change. Only the operator does it.
 
+## Content reports
+
+Residents report three kinds of content: a neighbour course from `/kursy` (`course`), and on `/pomoc` a help request (`help_request`, by a neighbour who sees it or a helper with an offer on it) and an offer of help (`help_offer`, only by the person who asked). A course or a request reported by three residents is hidden until the operator decides. A reported offer is dismissed for the person asking at once and waits for the operator, with no threshold. The operator (the product owner) reads and decides reports in the Supabase SQL editor (local Studio at http://localhost:54323, or the hosted dashboard). The app has no operator screen, and no client can call these functions. The rules residents are held to are at `/zasady`.
+
+What waits for a decision:
+
+```sql
+-- Every stored report, of every kind, undecided first.
+select * from public.operator_list_content_reports();
+-- Every course or request hidden now (by reports or by the operator), and every removed offer.
+select * from public.operator_list_moderated_content();
+```
+
+- In the first list, `kind` is `course`, `help_request` or `help_offer`. `item_snapshot` is the text the reporter saw and `current_*` is the text now; `changed_since_report` says they may differ. For a request, `current_description` is its description and `current_meeting_details` its details (handed to accepted helpers); for an offer, `current_description` is the helper's note and the snapshot also holds the request's description. `item_state` is `visible`, `reports_pending` (three reports hid it), `operator_hidden`, `removed` (an offer) or `deleted`. A reported offer the operator has not removed reads `visible`, though it is already dismissed for the person asking.
+- In the second list, `state` is `reports_pending`, `operator_hidden` or `removed`, and the texts are in `title` (courses only), `description` (an offer's note) and `details`. `edited_since_hidden` means the author changed the text after the item was hidden: read it again and decide. An item can be listed with `undecided_reports` at 0, when its reporters deleted their accounts; it still waits for a decision. `operator_list_moderated_courses()` still lists courses alone.
+- `reporter_id` and `subject_id` are account identifiers (the subject of an offer is the helper). They are there to spot a campaign (the same accounts again and again), not to act on a person: a decision is always about an item.
+
+Decide with the `kind` and `item_id` from either list. One call decides every undecided report of the item. The reason is one of `paid_or_advert`, `personal_data`, `offensive`, `unsafe`, `misleading`, `other`; the author sees it.
+
+```sql
+-- A course breaks the rules: hide it for everyone.
+select public.operator_hide_content('course', '<item_id>', 'paid_or_advert', 'operator: priced service in the description');
+-- A help request breaks the rules: hide it for everyone, accepted helpers included.
+select public.operator_hide_content('help_request', '<item_id>', 'personal_data', 'operator: a street address in the description');
+-- An offer breaks the rules: remove it.
+select public.operator_hide_content('help_offer', '<item_id>', 'offensive', 'operator: insulting note');
+
+-- The item is fine, or its author corrected it: show it again.
+select public.operator_restore_content('course', '<item_id>', 'operator: reports unfounded');
+select public.operator_restore_content('help_request', '<item_id>', 'operator: request corrected');
+-- Take a removal back. The offer stays dismissed for the person asking.
+select public.operator_restore_content('help_offer', '<item_id>', 'operator: note is fine');
+```
+
+- The note is required. Say who is acting and why, and keep personal data out of it: the note stays in the history for good, and nobody but the operator sees it.
+- Hiding works with no report at all. Hiding an item that is already hidden replaces the reason.
+- After a hide of a course the organiser sees the reason and can edit or delete the course; people signed up lose the meeting details. After a hide of a request the person asking sees the reason and can edit, close or delete it; accepted helpers lose the details and no offer can be accepted. An edit never shows the item again by itself: only a restore does.
+- Removing an offer touches that one offer only, never the helper's other offers or requests. The helper sees it removed with the reason and cannot offer again on that request; restoring it clears the removal, and the offer stays dismissed.
+- A restored course or request cannot be hidden by reports again until its author changes its text. Restoring a visible one that has one or two reports dismisses them and protects it the same way.
+- Each call returns what happened, and raises the same word as a notice: `hidden` or `restored`; `item_deleted` when the item no longer exists (its reports are decided and the decision is recorded all the same); `nothing_to_decide` when there was nothing hidden and no undecided report (nothing is written).
+- Errors: `report_kind_invalid` (the kind is not one of the three), `report_reason_invalid`, `item_required`, `note_required`.
+- **Never** `update` or `delete` rows of `public.content_reports`, or the moderation columns of `public.courses` and `public.help_requests` (`reports_hidden_at`, `reports_cleared_at`, `operator_hidden_at`, `operator_hidden_reason`, `content_changed_at`) or of `public.help_offers` (`operator_removed_at`, `operator_removed_reason`), by hand. That bypasses the append-only history in `public.content_moderation_events`. A report is erased by itself 90 days after its decision, and a request with its offers 30 days after it ended.
+- History: `select * from public.content_moderation_events order by occurred_at;` It holds no account identifier.
+- On production, a decision is a production data change. Only the operator makes it, and never between a migration push and the end of the deploy that follows it: code older than a kind cannot read its hidden states, and the author's page would fail to load. For the same reason, restore every item listed by `operator_list_moderated_content()` before rolling the Worker back to a version from before its kind.
+
 ## Local crisis-mode demo
 
 `supabase/seed.sql` loads about 500 synthetic residents around Kraków (within about 15 km of 31-001) on every `npx supabase db reset`. The data is the same on every reset. It is **local only**: `supabase db push` never runs seeds, so production never gets it. The synthetic accounts use `@seed.skillnet.test` emails and have no password, so nobody can sign in as them.
